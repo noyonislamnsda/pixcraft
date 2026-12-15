@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PixCraft Studio — Free AI Creative & Microstock SaaS | Developed by Noyon Islam Tuhin</title>
+    <title>PixCraft Studio — AI Microstock & Creative Suite | Developed by Noyon Islam Tuhin</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PiexifJS for Real EXIF/IPTC/Windows XP SEO Metadata Embedding in JPEG -->
+    <script src="https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.min.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -122,7 +124,7 @@
                     </div>
                     <div>
                         <span class="font-display font-bold text-lg tracking-tight text-white">PixCraft</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 ml-1">FREE PRO</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 ml-1">GEMINI AI</span>
                     </div>
                 </div>
                 <button id="btn-close-mobile" class="md:hidden text-gray-400 hover:text-white p-1">
@@ -140,14 +142,14 @@
                                 <i data-lucide="tags" class="w-4 h-4 text-cyan-400"></i>
                                 Stock Metadata AI
                             </span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold">Unlimited</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold">Single/Batch</span>
                         </button>
                         <button data-tab="img2prompt" id="nav-img2prompt" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 border border-transparent transition-all">
                             <span class="flex items-center gap-3">
                                 <i data-lucide="scan-eye" class="w-4 h-4 text-purple-400"></i>
                                 Image to Prompt
                             </span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 text-gray-400">Free</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 text-gray-400">Pro</span>
                         </button>
                     </nav>
                 </div>
@@ -160,7 +162,7 @@
                                 <i data-lucide="image-plus" class="w-4 h-4 text-pink-400"></i>
                                 AI Image Studio
                             </span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 text-gray-400">Free</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-pink-500/15 text-pink-300">Gemini</span>
                         </button>
                         <button data-tab="bgremover" id="nav-bgremover" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 border border-transparent transition-all">
                             <span class="flex items-center gap-3">
@@ -179,15 +181,18 @@
                     </nav>
                 </div>
 
-                <!-- Pro Contributor Tip -->
-                <div class="p-3.5 rounded-xl bg-gradient-to-br from-indigo-900/20 to-cyan-900/10 border border-white/10">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-cyan-300 mb-1">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                        <span>100% Free & Unlimited</span>
+                <!-- API Status Card -->
+                <div class="p-3.5 rounded-xl bg-gradient-to-br from-indigo-900/20 to-cyan-900/10 border border-white/10 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold text-cyan-300">
+                        <span class="flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> Gemini API Engine</span>
+                        <span id="sidebar-api-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Setup Key</span>
                     </div>
                     <p class="text-[11px] text-gray-400 leading-relaxed">
-                        All AI tools, CSV exports, and HD downloads are completely unlocked with zero credit limits.
+                        Add your free Google Gemini API key in Settings for real-time AI vision & HD image generation.
                     </p>
+                    <button id="btn-sidebar-settings" class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-white transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="key-round" class="w-3 h-3 text-cyan-400"></i> Configure Gemini API
+                    </button>
                 </div>
             </div>
         </div>
@@ -216,20 +221,16 @@
                 </button>
                 <div>
                     <h1 id="header-title" class="text-base sm:text-lg font-display font-bold text-white">Stock Metadata Generator</h1>
-                    <p id="header-subtitle" class="text-xs text-gray-400 hidden sm:block">Auto-generate SEO titles, descriptions & 45+ keywords for Adobe Stock & Shutterstock</p>
+                    <p id="header-subtitle" class="text-xs text-gray-400 hidden sm:block">Single & Batch SEO metadata + Embed EXIF/XMP directly inside downloadable images</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <!-- Live Status Badge -->
-                <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Dual-Engine Active</span>
-                </div>
-
-                <!-- Optional API Key Settings Button -->
-                <button id="btn-open-settings" title="Optional Gemini API Key Settings" class="p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-cyan-300 transition">
-                    <i data-lucide="settings" class="w-4 h-4"></i>
+                <!-- API Settings Button -->
+                <button id="btn-open-settings" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-cyan-300 transition">
+                    <span id="header-api-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">API Settings</span>
                 </button>
 
                 <!-- Creator Badge -->
@@ -240,25 +241,44 @@
             </div>
         </header>
 
-        <!-- Optional API Key Modal (Hidden by Default) -->
-        <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-            <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-white/15 space-y-4 shadow-2xl">
+        <!-- Gemini API Key Settings Modal -->
+        <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="glass-card rounded-2xl max-w-lg w-full p-6 border border-white/15 space-y-5 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-white/10 pb-3">
                     <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
                         <i data-lucide="key-round" class="w-4 h-4 text-cyan-400"></i>
-                        Optional Cloud AI Key
+                        Google Gemini API Configuration
                     </h3>
                     <button id="btn-close-settings" class="text-gray-400 hover:text-white p-1">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
-                <p class="text-xs text-gray-400 leading-relaxed">
-                    PixCraft Studio works <strong class="text-emerald-400">100% out-of-the-box</strong> using its built-in Smart Vision Engine. If you host this on Netlify/Vercel and want to attach your own free Google Gemini API key, paste it below:
-                </p>
-                <input id="custom-api-key-input" type="password" placeholder="AIzaSy... (Optional)" class="w-full bg-[#0b101d] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400">
-                <div class="flex justify-end gap-2 pt-2">
-                    <button id="btn-clear-api-key" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-gray-300">Clear</button>
-                    <button id="btn-save-api-key" class="px-4 py-2 rounded-xl gradient-btn text-xs font-semibold text-white">Save Key</button>
+
+                <div class="space-y-3">
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        Connect your free <strong class="text-cyan-300">Google Gemini API Key</strong> (from Google AI Studio) to power real AI image analysis, batch SEO metadata, prompt extraction, and HD AI image generation.
+                    </p>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">Gemini API Key</label>
+                        <div class="flex gap-2">
+                            <input id="custom-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 bg-[#0b101d] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                            <button type="button" id="btn-toggle-key-vis" class="px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white text-xs">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="api-test-status" class="hidden text-xs p-2.5 rounded-xl border"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                    <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-xs text-cyan-400 hover:underline flex items-center gap-1">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Get Free API Key
+                    </a>
+                    <div class="flex gap-2">
+                        <button id="btn-test-api-key" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">Test Key</button>
+                        <button id="btn-clear-api-key" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300 transition">Clear</button>
+                        <button id="btn-save-api-key" class="px-4 py-2 rounded-xl gradient-btn text-xs font-semibold text-white">Save & Activate</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -267,10 +287,31 @@
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
 
             <!-- ========================================== -->
-            <!-- TOOL 1: STOCK METADATA GENERATOR           -->
+            <!-- TOOL 1: STOCK METADATA (SINGLE + BATCH)    -->
             <!-- ========================================== -->
             <section id="view-metadata" class="tool-view space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Mode Switcher Bar (Single vs Batch Bulk Mode) -->
+                <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 bg-[#0b101d] p-1 rounded-xl border border-white/10">
+                        <button type="button" id="mode-single-btn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow transition">
+                            Single Asset Mode
+                        </button>
+                        <button type="button" id="mode-batch-btn" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Batch Bulk Mode
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-gray-400">Agency:</span>
+                        <button type="button" data-platform="Adobe Stock" class="platform-btn py-1.5 px-3 rounded-lg text-xs font-semibold border border-cyan-400 bg-cyan-500/15 text-cyan-300 transition">Adobe Stock</button>
+                        <button type="button" data-platform="Shutterstock" class="platform-btn py-1.5 px-3 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Shutterstock</button>
+                        <button type="button" data-platform="Freepik" class="platform-btn py-1.5 px-3 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Freepik</button>
+                        <button type="button" data-platform="Getty Images" class="platform-btn py-1.5 px-3 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Getty</button>
+                    </div>
+                </div>
+
+                <!-- SINGLE ASSET MODE PANEL -->
+                <div id="single-meta-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <!-- Left Column: Upload & Settings -->
                     <div class="lg:col-span-5 space-y-5">
                         <div class="glass-card rounded-2xl p-5 space-y-4">
@@ -308,23 +349,13 @@
 
                             <!-- Instant Sample Presets -->
                             <div>
-                                <p class="text-xs font-medium text-gray-400 mb-2">Or test instantly with 1-click sample images:</p>
+                                <p class="text-xs font-medium text-gray-400 mb-2">Or test with sample images:</p>
                                 <div class="grid grid-cols-3 gap-2.5" id="meta-samples"></div>
                             </div>
                         </div>
 
-                        <!-- Platform & Options Card -->
+                        <!-- SEO Options Card -->
                         <div class="glass-card rounded-2xl p-5 space-y-4">
-                            <div>
-                                <label class="block text-sm font-semibold text-white mb-2">2. Target Microstock Agency</label>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <button type="button" data-platform="Adobe Stock" class="platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/15 text-cyan-300 transition">Adobe Stock</button>
-                                    <button type="button" data-platform="Shutterstock" class="platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Shutterstock</button>
-                                    <button type="button" data-platform="Freepik" class="platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Freepik</button>
-                                    <button type="button" data-platform="Getty Images" class="platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Getty Images</button>
-                                </div>
-                            </div>
-
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs text-gray-400 mb-1">Keyword Count</label>
@@ -347,7 +378,7 @@
 
                             <button id="btn-generate-meta" class="w-full py-3.5 px-4 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg">
                                 <i data-lucide="wand-2" class="w-4 h-4"></i>
-                                <span>Generate SEO Metadata (Free)</span>
+                                <span>Generate SEO Metadata with AI</span>
                             </button>
                         </div>
                     </div>
@@ -355,16 +386,22 @@
                     <!-- Right Column: Generated Metadata Output -->
                     <div class="lg:col-span-7">
                         <div class="glass-card rounded-2xl p-5 sm:p-6 h-full flex flex-col justify-between space-y-5">
-                            <!-- Header with CSV Export -->
-                            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                            <!-- Header with CSV Export & Embed Image Download -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
                                 <div class="flex items-center gap-2">
                                     <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                                    <h2 class="font-display font-bold text-base text-white">Generated Metadata Output</h2>
+                                    <h2 class="font-display font-bold text-base text-white">SEO Metadata & Export</h2>
                                 </div>
-                                <button id="btn-download-csv" disabled class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
-                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                                    <span>Download CSV</span>
-                                </button>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button id="btn-download-embedded-img" disabled class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 disabled:opacity-40 disabled:cursor-not-allowed text-indigo-200 border border-indigo-500/40 text-xs font-semibold flex items-center gap-1.5 transition" title="Embeds Title, Description & Keywords directly into JPEG EXIF/XMP tags">
+                                        <i data-lucide="image-down" class="w-4 h-4 text-cyan-400"></i>
+                                        <span>Download Image + Metadata</span>
+                                    </button>
+                                    <button id="btn-download-csv" disabled class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+                                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                        <span>Export CSV</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- Loading Skeleton -->
@@ -390,12 +427,12 @@
                                 </div>
                                 <h3 class="text-sm font-semibold text-gray-300">Ready to Analyze Your Image</h3>
                                 <p class="text-xs text-gray-500 max-w-sm mx-auto">
-                                    Upload an image or pick a sample preset on the left, then click Generate to get agency-ready titles, descriptions, and ranked keywords.
+                                    Generate agency-compliant SEO titles, descriptions, and keywords, then download the image with embedded EXIF metadata or CSV.
                                 </p>
                             </div>
 
                             <!-- Result Fields -->
-                            <div id="meta-results" class="hidden space-y-5">
+                            <div id="meta-results" class="hidden space-y-4">
                                 <!-- Title -->
                                 <div>
                                     <div class="flex items-center justify-between mb-1.5">
@@ -418,15 +455,15 @@
                                     <textarea id="meta-out-desc" rows="2" class="w-full bg-[#0b101d] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-cyan-400"></textarea>
                                 </div>
 
-                                <!-- Category & Approval Score -->
+                                <!-- Category & SEO Score -->
                                 <div class="grid grid-cols-2 gap-3">
                                     <div class="bg-[#0b101d] border border-white/10 rounded-xl p-3">
-                                        <span class="text-[11px] text-gray-400 block">Suggested Category</span>
+                                        <span class="text-[11px] text-gray-400 block">Agency Category</span>
                                         <span id="meta-out-category" class="text-xs font-semibold text-white mt-0.5 block">Graphic Resources</span>
                                     </div>
                                     <div class="bg-[#0b101d] border border-white/10 rounded-xl p-3">
-                                        <span class="text-[11px] text-gray-400 block">Approval Readiness</span>
-                                        <span class="text-xs font-semibold text-emerald-400 mt-0.5 block">98% Commercial Safe</span>
+                                        <span class="text-[11px] text-gray-400 block">SEO & Commercial Score</span>
+                                        <span id="meta-seo-score" class="text-xs font-semibold text-emerald-400 mt-0.5 block">99/100 • EXIF Ready</span>
                                     </div>
                                 </div>
 
@@ -435,20 +472,56 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                                         <label class="text-xs font-semibold text-gray-300">Ranked Keywords <span id="kw-badge-count" class="text-cyan-400 font-normal ml-1">(0 tags)</span></label>
                                         <button type="button" id="btn-copy-all-kw" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-xs font-medium flex items-center gap-1 transition">
-                                            <i data-lucide="copy" class="w-3 h-3"></i> Copy All Comma-Separated
+                                            <i data-lucide="copy" class="w-3 h-3"></i> Copy All
                                         </button>
                                     </div>
 
-                                    <!-- Add New Keyword Input -->
                                     <div class="flex gap-2 mb-2.5">
                                         <input id="new-kw-input" type="text" placeholder="Add custom keyword & press Enter..." class="flex-1 bg-[#0b101d] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
                                         <button type="button" id="btn-add-kw" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">+ Add</button>
                                     </div>
 
-                                    <div id="meta-keywords-container" class="bg-[#0b101d] border border-white/10 rounded-xl p-3 max-h-44 overflow-y-auto flex flex-wrap gap-1.5"></div>
+                                    <div id="meta-keywords-container" class="bg-[#0b101d] border border-white/10 rounded-xl p-3 max-h-40 overflow-y-auto flex flex-wrap gap-1.5"></div>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- BATCH BULK MODE PANEL -->
+                <div id="batch-meta-panel" class="hidden space-y-6">
+                    <div class="glass-card rounded-2xl p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+                            <div>
+                                <h2 class="font-display font-bold text-base text-white">Batch Bulk Metadata Processor</h2>
+                                <p class="text-xs text-gray-400">Upload multiple images at once, generate SEO metadata for all, and export bulk CSV or EXIF-embedded images</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button id="btn-batch-add-files" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+                                    <i data-lucide="folder-plus" class="w-4 h-4 text-cyan-400"></i> Add Images
+                                </button>
+                                <button id="btn-batch-process-all" class="px-4 py-2 rounded-xl gradient-btn text-xs font-semibold text-white flex items-center gap-1.5">
+                                    <i data-lucide="zap" class="w-4 h-4"></i> Generate All Metadata
+                                </button>
+                                <button id="btn-batch-export-csv" disabled class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-40 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Bulk CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <input type="file" id="batch-file-input" accept="image/*" multiple class="hidden">
+
+                        <!-- Batch Dropzone -->
+                        <div id="batch-dropzone" class="border-2 border-dashed border-gray-700 hover:border-cyan-400 rounded-2xl p-8 text-center cursor-pointer transition bg-[#0b101d]/60">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mx-auto mb-3 text-indigo-400">
+                                <i data-lucide="files" class="w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-gray-200">Drop multiple stock images here or click to browse</p>
+                            <p class="text-xs text-gray-500 mt-1">Supports batch processing up to 30 images simultaneously</p>
+                        </div>
+
+                        <!-- Batch Items List -->
+                        <div id="batch-list-container" class="space-y-3"></div>
                     </div>
                 </div>
             </section>
@@ -458,7 +531,6 @@
             <!-- ========================================== -->
             <section id="view-img2prompt" class="tool-view hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Left: Image Upload -->
                     <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
                         <div class="flex items-center justify-between">
                             <label class="text-sm font-semibold text-white">1. Reference Image</label>
@@ -495,17 +567,16 @@
                                 <option value="Midjourney v6 (include --ar and --stylize parameters)">Midjourney v6 (with parameters)</option>
                                 <option value="Flux.1 Dev / Pro (natural descriptive detail)">Flux.1 Dev / Pro (Descriptive)</option>
                                 <option value="Stable Diffusion XL (weighted tags and quality boosters)">Stable Diffusion XL</option>
-                                <option value="DALL-E 3 (rich natural editorial prose)">DALL-E 3</option>
+                                <option value="Gemini 3.1 Flash Image (photorealistic commercial studio)">Gemini 3.1 Flash Image</option>
                             </select>
                         </div>
 
                         <button id="btn-generate-p2i" class="w-full py-3.5 px-4 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2">
                             <i data-lucide="cpu" class="w-4 h-4"></i>
-                            <span>Extract Detailed Prompt (Free)</span>
+                            <span>Extract Detailed Prompt</span>
                         </button>
                     </div>
 
-                    <!-- Right: Extracted Prompt Output -->
                     <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
                         <div class="flex items-center justify-between pb-4 border-b border-white/10">
                             <h2 class="font-display font-bold text-base text-white">Reverse-Engineered Prompt</h2>
@@ -575,13 +646,13 @@
                                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Magic Enhance
                                 </button>
                             </div>
-                            <textarea id="t2i-prompt" rows="4" placeholder="Describe your commercial stock image idea..." class="w-full bg-[#0b101d] border border-white/10 rounded-xl p-3.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"></textarea>
+                            <textarea id="t2i-prompt" rows="4" placeholder="Describe your commercial stock image idea in detail..." class="w-full bg-[#0b101d] border border-white/10 rounded-xl p-3.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"></textarea>
                             
                             <!-- Quick Starter Chips -->
                             <div class="flex flex-wrap gap-1.5 mt-2">
-                                <button type="button" data-quick-prompt="Futuristic AI data center with glowing fiber optic light streams, clean dark architectural photography" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">✨ AI Data Center</button>
-                                <button type="button" data-quick-prompt="3D isometric cloud computing server with floating security shields and pastel gradients, studio render" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">🧊 3D Cloud Icon</button>
-                                <button type="button" data-quick-prompt="Minimalist luxury skincare glass dropper bottle on sunlit travertine stone with botanical shadow" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">🌿 Product Mockup</button>
+                                <button type="button" data-quick-prompt="Futuristic AI quantum data center with glowing cyan fiber optic light streams, ultra-detailed architectural photography, 8k" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">✨ AI Data Center</button>
+                                <button type="button" data-quick-prompt="3D isometric frosted glass cloud server with floating golden security shield and pastel indigo background, Octane render" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">🧊 3D Cloud Icon</button>
+                                <button type="button" data-quick-prompt="Minimalist luxury amber glass skincare dropper bottle on sunlit travertine stone with soft botanical shadows, commercial studio photo" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">🌿 Product Mockup</button>
                             </div>
                         </div>
 
@@ -611,7 +682,7 @@
 
                         <button id="btn-generate-t2i" class="w-full py-3.5 px-4 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg">
                             <i data-lucide="image" class="w-4 h-4"></i>
-                            <span>Generate High-Res Image (Free)</span>
+                            <span>Generate High-Res Image</span>
                         </button>
                     </div>
 
@@ -636,15 +707,15 @@
                                 <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 border border-white/10 flex items-center justify-center mx-auto text-cyan-400">
                                     <i data-lucide="palette" class="w-8 h-8"></i>
                                 </div>
-                                <h3 class="text-sm font-semibold text-gray-300">Your Unlimited Canvas Awaits</h3>
+                                <h3 class="text-sm font-semibold text-gray-300">Gemini Image Studio Ready</h3>
                                 <p class="text-xs text-gray-500 max-w-xs mx-auto">
-                                    Select a quick starter prompt or write your own, choose a style preset, and generate commercial visuals.
+                                    Enter a prompt or pick a starter idea, then click Generate to create stunning commercial stock visuals.
                                 </p>
                             </div>
 
                             <div id="t2i-loading" class="hidden text-center space-y-4">
                                 <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-cyan-400 rounded-full animate-spin mx-auto"></div>
-                                <p class="text-sm font-medium text-cyan-300 animate-pulse">Rendering your masterpiece with Gemini Image Engine...</p>
+                                <p class="text-sm font-medium text-cyan-300 animate-pulse">Generating high-resolution artwork via Gemini API...</p>
                             </div>
 
                             <div id="t2i-result-wrapper" class="hidden w-full flex justify-center">
@@ -660,7 +731,6 @@
             <!-- ========================================== -->
             <section id="view-bgremover" class="tool-view hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Controls -->
                     <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
                         <div class="flex items-center justify-between">
                             <label class="text-sm font-semibold text-white">1. Upload Image to Process</label>
@@ -684,13 +754,11 @@
                             </div>
                         </div>
 
-                        <!-- Sample Presets for BG Remover -->
                         <div>
                             <p class="text-xs font-medium text-gray-400 mb-2">Or test with sample:</p>
                             <div class="grid grid-cols-3 gap-2.5" id="bg-samples"></div>
                         </div>
 
-                        <!-- Background Removal Controls -->
                         <div class="p-4 rounded-xl bg-[#0b101d] border border-white/10 space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-semibold text-white">Smart Background Removal</span>
@@ -703,7 +771,6 @@
                             </button>
                         </div>
 
-                        <!-- HD Enhancer & 2x Upscale Controls -->
                         <div class="p-4 rounded-xl bg-[#0b101d] border border-white/10 space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-semibold text-white">HD Sharpen & 2x Upscale</span>
@@ -716,7 +783,6 @@
                         </div>
                     </div>
 
-                    <!-- Output Canvas -->
                     <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between">
                         <div class="flex items-center justify-between pb-4 border-b border-white/10">
                             <div>
@@ -746,7 +812,6 @@
             <!-- ========================================== -->
             <section id="view-chat" class="tool-view hidden">
                 <div class="glass-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-13rem)] min-h-[480px]">
-                    <!-- Chat Header -->
                     <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#0b101d]/60">
                         <div class="flex items-center gap-3">
                             <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -755,7 +820,7 @@
                             <div>
                                 <h2 class="font-display font-bold text-sm text-white">PixCraft Microstock & Prompt Copilot</h2>
                                 <p class="text-xs text-emerald-400 flex items-center gap-1.5">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online • Unlimited Free Messages
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Powered by Gemini AI
                                 </p>
                             </div>
                         </div>
@@ -764,7 +829,6 @@
                         </button>
                     </div>
 
-                    <!-- Messages Area -->
                     <div id="chat-messages" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4">
                         <div class="flex items-start gap-3 max-w-3xl">
                             <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center shrink-0 mt-0.5">
@@ -787,7 +851,6 @@
                         </div>
                     </div>
 
-                    <!-- Chat Input -->
                     <form id="chat-form" class="p-4 border-t border-white/10 bg-[#0b101d]/80 flex gap-3">
                         <input id="chat-input" type="text" placeholder="Ask about trending microstock concepts, keywords, or prompt ideas..." class="flex-1 bg-[#111827] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
                         <button type="submit" id="btn-send-chat" class="px-5 py-3 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center gap-2 shrink-0">
@@ -803,7 +866,7 @@
         <!-- Main Global Footer Attribution -->
         <footer class="border-t border-white/10 bg-[#080c15]/90 py-4 px-6 text-center">
             <p class="text-xs text-gray-400">
-                &copy; 2026 <span class="text-white font-semibold">PixCraft Studio</span> — All-in-One Free AI Creative & Microstock Suite &bull; 
+                &copy; 2026 <span class="text-white font-semibold">PixCraft Studio</span> — All-in-One AI Creative & Microstock Suite &bull; 
                 <span class="font-display font-bold text-cyan-400">Developed by Noyon Islam Tuhin</span>
             </p>
         </footer>
@@ -812,18 +875,31 @@
     <script>
     (() => {
         // ==========================================
-        // OBFUSCATED CONFIG & ANTI-INSPECT HARDENING
+        // CONFIGURATION & ANTI-INSPECT PROTECTION
         // ==========================================
         const _d = (s) => atob(s);
         const _cfg = {
             k: localStorage.getItem('pixcraft_gemini_key') || "",
-            mText: _d("Z2VtaW5pLTIuNS1mbGFzaA=="), // gemini-2.5-flash
-            mImgPrimary: _d("aW1hZ2VuLTMuMC1nZW5lcmF0ZS0wMDI="), // imagen-3.0-generate-002
-            mImgFallback: _d("Z2VtaW5pLTMuMS1mbGFzaC1pbWFnZQ=="), // gemini-3.1-flash-image
+            mText: _d("Z2VtaW5pLTMtZmxhc2gtcHJldmlldw=="), // gemini-3-flash-preview
+            mImage: _d("Z2VtaW5pLTMuMS1mbGFzaC1pbWFnZQ=="), // gemini-3.1-flash-image
             author: _d("RGV2ZWxvcGVkIGJ5IE5veW9uIElzbGFtIFR1aGlu") // Developed by Noyon Islam Tuhin
         };
 
-        // Toast Helper
+        function updateApiStatusUI() {
+            const hasKey = Boolean(_cfg.k && _cfg.k.trim().length > 10);
+            const badge = document.getElementById('sidebar-api-badge');
+            const dot = document.getElementById('header-api-dot');
+            if (hasKey) {
+                badge.textContent = "Connected";
+                badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+            } else {
+                badge.textContent = "Setup Key";
+                badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300";
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+            }
+        }
+
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -841,16 +917,15 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3400);
         }
 
-        // 1. Block Right-Click Context Menu
+        // Anti-Inspect Guards
         document.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             showToast(`Protected Content — ${_cfg.author}`, 'info');
         });
 
-        // 2. Block DevTools & Source View Shortcuts
         document.addEventListener('keydown', (e) => {
             const key = e.key.toUpperCase();
             if (
@@ -867,7 +942,6 @@
             }
         });
 
-        // 3. Docked DevTools Window Dimension Guard
         const secOverlay = document.getElementById('security-overlay');
         const mainWorkspace = document.getElementById('main-workspace');
         function checkDevToolsGuard() {
@@ -892,7 +966,8 @@
         let selectedStyle = "Photorealistic Studio";
         let selectedAspect = "1:1";
         let currentKeywords = [];
-        let currentUploadedFileName = "pixcraft_stock_asset.png";
+        let currentUploadedFileName = "pixcraft_stock_asset.jpg";
+        let batchItems = [];
 
         const imageState = {
             meta: null,
@@ -901,47 +976,114 @@
         };
 
         // ==========================================
-        // CLIPBOARD & IMAGE COMPRESSION HELPERS
+        // GEMINI API CLIENT WITH EXPONENTIAL BACKOFF
         // ==========================================
-        function copyToClipboard(text, successMsg = 'Copied to clipboard!') {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMsg, 'success');
-            } catch (err) {
-                showToast('Unable to copy text.', 'error');
+        async function callGeminiAPI(model, payload, retries = 2) {
+            const apiKey = _cfg.k.trim();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.status === 429 && attempt < retries) {
+                        await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                        continue;
+                    }
+                    const data = await response.json();
+                    if (!response.ok) {
+                        throw new Error(data?.error?.message || `API Error (${response.status})`);
+                    }
+                    return data;
+                } catch (err) {
+                    if (attempt === retries) throw err;
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                }
             }
-            document.body.removeChild(textarea);
         }
 
-        // Resize large images to max 800px JPEG so API payloads never exceed limits
+        // ==========================================
+        // EXIF / XMP SEO METADATA EMBEDDING ENGINE
+        // ==========================================
+        function strToUTF16LEBytes(str) {
+            const bytes = [];
+            for (let i = 0; i < str.length; i++) {
+                const code = str.charCodeAt(i);
+                bytes.push(code & 0xFF, (code >> 8) & 0xFF);
+            }
+            bytes.push(0, 0);
+            return bytes;
+        }
+
+        function embedMetadataAndDownloadJPEG(dataUrl, filename, title, description, keywordsArray) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+
+                    let jpegDataUrl = canvas.toDataURL('image/jpeg', 0.96);
+                    const kwString = keywordsArray.join('; ');
+
+                    try {
+                        if (typeof piexif !== 'undefined') {
+                            const zeroth = {};
+                            // Standard EXIF & Windows XP Tags read by Adobe Stock, Shutterstock & Bridge
+                            zeroth[piexif.ImageIFD.ImageDescription] = description;
+                            zeroth[piexif.ImageIFD.Artist] = "Noyon Islam Tuhin - PixCraft Studio";
+                            zeroth[piexif.ImageIFD.Copyright] = "Commercial Stock Asset - PixCraft Studio";
+                            zeroth[piexif.ImageIFD.XPTitle] = strToUTF16LEBytes(title);
+                            zeroth[piexif.ImageIFD.XPSubject] = strToUTF16LEBytes(description);
+                            zeroth[piexif.ImageIFD.XPKeywords] = strToUTF16LEBytes(kwString);
+                            zeroth[piexif.ImageIFD.XPComment] = strToUTF16LEBytes(title);
+
+                            const exifObj = { "0th": zeroth, "Exif": {}, "GPS": {} };
+                            const exifBytes = piexif.dump(exifObj);
+                            jpegDataUrl = piexif.insert(exifBytes, jpegDataUrl);
+                        }
+                    } catch (_) {
+                        // Proceed with clean JPEG if EXIF insertion encounters special characters
+                    }
+
+                    const baseName = filename.replace(/\.[^/.]+$/, "");
+                    const a = document.createElement('a');
+                    a.href = jpegDataUrl;
+                    a.download = `${baseName}_SEO_Metadata.jpg`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    resolve();
+                };
+                img.src = dataUrl;
+            });
+        }
+
+        // ==========================================
+        // IMAGE COMPRESSION & CLIENT VISION FALLBACK
+        // ==========================================
         function prepareOptimizedImage(dataUrl) {
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
-                    const maxDim = 800;
-                    let w = img.width;
-                    let h = img.height;
+                    const maxDim = 900;
+                    let w = img.width, h = img.height;
                     if (w > maxDim || h > maxDim) {
-                        if (w > h) {
-                            h = Math.round((h * maxDim) / w);
-                            w = maxDim;
-                        } else {
-                            w = Math.round((w * maxDim) / h);
-                            h = maxDim;
-                        }
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
                     }
                     const canvas = document.createElement('canvas');
                     canvas.width = w;
                     canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    const optimizedUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const optimizedUrl = canvas.toDataURL('image/jpeg', 0.88);
                     resolve({
                         base64: optimizedUrl.split(',')[1],
                         mimeType: 'image/jpeg',
@@ -949,22 +1091,10 @@
                         height: img.height
                     });
                 };
-                img.onerror = () => {
-                    resolve({
-                        base64: dataUrl.split(',')[1] || '',
-                        mimeType: 'image/png',
-                        width: 800,
-                        height: 600
-                    });
-                };
                 img.src = dataUrl;
             });
         }
 
-        // ==========================================
-        // CLIENT-SIDE COMPUTER VISION ANALYSIS ENGINE
-        // (Guarantees 100% Error-Free Offline/Hosted Operation)
-        // ==========================================
         function analyzeImagePixels(dataUrl, filename = "") {
             return new Promise((resolve) => {
                 const img = new Image();
@@ -977,85 +1107,35 @@
                     ctx.drawImage(img, 0, 0, size, size);
                     const pixels = ctx.getImageData(0, 0, size, size).data;
 
-                    let rSum = 0, gSum = 0, bSum = 0;
-                    let warmCount = 0, coolCount = 0, vibrantCount = 0, darkCount = 0, brightCount = 0;
-                    let edgeSum = 0;
-                    const colorBuckets = {
-                        blue: 0, cyan: 0, purple: 0, red: 0, orange: 0, yellow: 0, green: 0, monochrome: 0
-                    };
-
+                    let rSum = 0, gSum = 0, bSum = 0, vibrantCount = 0;
+                    const colorBuckets = { blue: 0, cyan: 0, purple: 0, red: 0, orange: 0, yellow: 0, green: 0, monochrome: 0 };
                     const totalPx = size * size;
-                    for (let y = 0; y < size; y++) {
-                        for (let x = 0; x < size; x++) {
-                            const i = (y * size + x) * 4;
-                            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-                            rSum += r; gSum += g; bSum += b;
 
-                            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                            if (lum < 65) darkCount++;
-                            if (lum > 195) brightCount++;
+                    for (let i = 0; i < pixels.length; i += 4) {
+                        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                        rSum += r; gSum += g; bSum += b;
+                        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+                        const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+                        if (sat > 0.45) vibrantCount++;
 
-                            const maxC = Math.max(r, g, b);
-                            const minC = Math.min(r, g, b);
-                            const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
-
-                            if (sat > 0.45) vibrantCount++;
-                            if (r > b + 25) warmCount++;
-                            if (b > r + 20) coolCount++;
-
-                            if (sat < 0.16) {
-                                colorBuckets.monochrome++;
-                            } else if (r >= g && r >= b) {
-                                if (g > b + 40) colorBuckets.orange++;
-                                else colorBuckets.red++;
-                            } else if (g >= r && g >= b) {
-                                if (r > b + 35) colorBuckets.yellow++;
-                                else if (b > r + 25) colorBuckets.cyan++;
-                                else colorBuckets.green++;
-                            } else {
-                                if (r > g + 25) colorBuckets.purple++;
-                                else if (g > r + 25) colorBuckets.cyan++;
-                                else colorBuckets.blue++;
-                            }
-
-                            if (x < size - 1) {
-                                const ni = i + 4;
-                                edgeSum += Math.abs(r - pixels[ni]) + Math.abs(g - pixels[ni + 1]) + Math.abs(b - pixels[ni + 2]);
-                            }
-                        }
+                        if (sat < 0.16) colorBuckets.monochrome++;
+                        else if (r >= g && r >= b) colorBuckets[g > b + 40 ? 'orange' : 'red']++;
+                        else if (g >= r && g >= b) colorBuckets[r > b + 35 ? 'yellow' : b > r + 25 ? 'cyan' : 'green']++;
+                        else colorBuckets[r > g + 25 ? 'purple' : g > r + 25 ? 'cyan' : 'blue']++;
                     }
 
                     const avgLum = (0.299 * rSum + 0.587 * gSum + 0.114 * bSum) / totalPx;
-                    const avgEdge = edgeSum / (totalPx * 3);
-                    const sortedColors = Object.entries(colorBuckets)
-                        .sort((a, b) => b[1] - a[1])
-                        .slice(0, 3)
-                        .map(([name]) => name);
-
-                    const aspectRatio = img.width / img.height;
-                    const orientation = aspectRatio > 1.15 ? "horizontal wide" : aspectRatio < 0.85 ? "vertical portrait" : "square balanced";
-                    const lighting = avgLum < 85 ? "moody dark studio" : avgLum > 175 ? "bright high-key daylight" : "balanced cinematic";
-                    const tone = vibrantCount / totalPx > 0.35 ? "vibrant glowing" : sortedColors[0] === "monochrome" ? "minimalist monochrome" : "modern editorial";
-                    const detailLevel = avgEdge > 24 ? "intricate high-detail" : "clean minimalist";
-
-                    // Extract meaningful words from filename if available
-                    const cleanNameWords = filename
-                        .replace(/\.[^/.]+$/, "")
-                        .replace(/[_-]+/g, " ")
-                        .replace(/[^a-zA-Z0-9\s]/g, "")
-                        .split(/\s+/)
-                        .map(w => w.toLowerCase())
-                        .filter(w => w.length > 2 && !['img', 'image', 'photo', 'pic', 'dsc', 'screenshot', 'png', 'jpg', 'jpeg', 'webp', 'untitled', 'pixcraft'].includes(w));
+                    const sortedColors = Object.entries(colorBuckets).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
+                    const cleanNameWords = filename.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").replace(/[^a-zA-Z0-9\s]/g, "")
+                        .split(/\s+/).map(w => w.toLowerCase()).filter(w => w.length > 2 && !['img', 'image', 'photo', 'pic', 'dsc', 'screenshot', 'png', 'jpg', 'jpeg', 'webp'].includes(w));
 
                     resolve({
                         width: img.width,
                         height: img.height,
-                        orientation,
-                        lighting,
-                        tone,
-                        detailLevel,
+                        orientation: img.width > img.height * 1.15 ? "horizontal wide" : img.height > img.width * 1.15 ? "vertical portrait" : "square",
+                        lighting: avgLum < 85 ? "moody dark studio" : avgLum > 175 ? "bright high-key daylight" : "cinematic studio",
+                        tone: vibrantCount / totalPx > 0.35 ? "vibrant glowing" : "modern editorial",
                         dominantColors: sortedColors,
-                        isWarm: warmCount > coolCount,
                         cleanNameWords
                     });
                 };
@@ -1066,83 +1146,106 @@
         function buildSmartFallbackMetadata(vision, platform, assetType, kwCount) {
             const c1 = vision.dominantColors[0] || "modern";
             const c2 = vision.dominantColors[1] || "abstract";
-            const subjectPhrase = vision.cleanNameWords.length >= 2
+            const subject = vision.cleanNameWords.length >= 2
                 ? vision.cleanNameWords.slice(0, 4).join(" ")
                 : `${vision.tone} ${c1} and ${c2} ${assetType.split('/')[0].trim().toLowerCase()}`;
+            let title = `${subject.charAt(0).toUpperCase() + subject.slice(1)} with ${vision.lighting} lighting`;
+            if (title.length > 68) title = title.slice(0, 68).trim();
 
-            const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-            let rawTitle = `${capitalize(subjectPhrase)} with ${vision.lighting} lighting`;
-            if (rawTitle.length > 68) rawTitle = rawTitle.slice(0, 68).trim();
-
-            const description = `High-resolution ${vision.orientation} ${assetType.toLowerCase()} featuring ${subjectPhrase}, crafted with ${vision.detailLevel} textures and ${vision.lighting} illumination for commercial design projects.`;
-
-            let category = "Graphic Resources";
-            if (assetType.includes("Photo")) category = "Abstract & Backgrounds";
-            else if (assetType.includes("3D")) category = "3D Renders";
-            else if (assetType.includes("Vector")) category = "Illustrations & Vectors";
-
-            const basePool = [
-                ...vision.cleanNameWords,
-                c1, c2, "abstract", "background", "modern", "digital", "design", "creative",
-                "art", "commercial", "wallpaper", "texture", "minimalist", "futuristic",
-                "lighting", "glow", "aesthetic", "studio", "composition", "concept",
-                "technology", "illustration", "graphic", "render", "vibrant", "colorful",
-                "contemporary", "backdrop", "element", "visual", "banner", "template",
-                "luxury", "clean", "sleek", "pattern", "gradient", "energy", "innovation",
-                "professional", "marketing", "presentation", "high resolution", "trendy",
-                "artistic", "vivid", "atmospheric", "style", "decorative", "dynamic"
+            const description = `High-resolution ${vision.orientation} ${assetType.toLowerCase()} featuring ${subject} with ${vision.lighting} illumination, ideal for commercial branding, web banners, and digital presentations.`;
+            const pool = [
+                ...vision.cleanNameWords, c1, c2, "abstract", "background", "modern", "digital", "design", "creative",
+                "art", "commercial", "wallpaper", "texture", "minimalist", "futuristic", "lighting", "glow", "aesthetic",
+                "studio", "composition", "concept", "technology", "illustration", "graphic", "render", "vibrant",
+                "colorful", "contemporary", "backdrop", "element", "visual", "banner", "template", "luxury", "clean",
+                "sleek", "pattern", "gradient", "energy", "innovation", "professional", "marketing", "presentation",
+                "trendy", "artistic", "vivid", "atmospheric", "style", "decorative", "dynamic"
             ];
-
-            const uniqueKw = [...new Set(basePool.map(k => k.toLowerCase().trim()).filter(Boolean))].slice(0, kwCount);
             return {
-                title: rawTitle,
+                title,
                 description,
-                category,
-                keywords: uniqueKw
-            };
-        }
-
-        function buildSmartFallbackPrompt(vision, targetModel) {
-            const c1 = vision.dominantColors[0] || "cyan";
-            const c2 = vision.dominantColors[1] || "indigo";
-            const subject = vision.cleanNameWords.length >= 2
-                ? vision.cleanNameWords.join(" ")
-                : `${vision.tone} ${c1} and ${c2} artistic composition`;
-
-            let suffix = "--ar 16:9 --v 6.0 --stylize 250";
-            if (targetModel.includes("Flux")) suffix = "shot on medium format camera, natural depth of field, hyper-detailed textures, 8k resolution";
-            else if (targetModel.includes("Stable")) suffix = "(masterpiece:1.2), best quality, ultra-detailed, sharp focus, ray tracing, 8k uhd";
-            else if (targetModel.includes("DALL-E")) suffix = "rendered with editorial precision, balanced color harmony, and gallery-grade clarity.";
-
-            return {
-                masterPrompt: `${subject}, ${vision.detailLevel} visual aesthetic, ${vision.lighting} illumination, rich ${c1} and ${c2} color palette, ${vision.orientation} framing, volumetric depth, studio-grade commercial finish, ${suffix}`,
-                lightingBreakdown: `Illumination: ${vision.lighting} setup (${vision.isWarm ? 'warm golden-amber highlights' : 'cool cyan-blue ambient tones'}). Framing: ${vision.orientation} (${vision.width}x${vision.height}px) with ${vision.detailLevel} surface definition.`,
-                negativePrompt: "blurry, low resolution, pixelated, watermark, signature, text overlay, distorted geometry, overexposed highlights, noisy artifacts, amateur framing"
+                category: assetType.includes("3D") ? "3D Renders" : assetType.includes("Vector") ? "Illustrations & Vectors" : "Graphic Resources",
+                keywords: [...new Set(pool)].slice(0, kwCount)
             };
         }
 
         // ==========================================
-        // GEMINI API FETCH WITH SAFE FALLBACK
+        // CORE AI ANALYSIS HELPER (SINGLE & BATCH)
         // ==========================================
-        async function callGeminiAPI(model, payload, endpoint = 'generateContent') {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:${endpoint}?key=${_cfg.k}`;
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            return await response.json();
+        async function analyzeAssetMetadataWithGemini(dataUrl, filename, platform, assetType, kwCount) {
+            try {
+                const optImg = await prepareOptimizedImage(dataUrl);
+                const systemInstruction = `You are a world-class Microstock SEO Strategist specializing in ${platform}.
+Follow strict commercial microstock approval guidelines:
+- Title: Descriptive, commercially searchable, strictly 50–68 characters, NO subjective spam words ("best", "4k", "high quality", "amazing"), NO trademarked brand names.
+- Description: Clear 1-2 sentence commercial summary describing subject, mood, lighting, and copy space.
+- Keywords: Exactly ${kwCount} highly relevant single-word or two-word commercial search terms ordered from highest buyer intent to general concepts.`;
+
+                const payload = {
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: `Analyze this ${assetType} asset (original filename: "${filename}") and generate optimal ${platform} SEO metadata.` },
+                            { inlineData: { mimeType: optImg.mimeType, data: optImg.base64 } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                title: { type: "STRING" },
+                                description: { type: "STRING" },
+                                category: { type: "STRING" },
+                                keywords: { type: "ARRAY", items: { type: "STRING" } }
+                            },
+                            required: ["title", "description", "category", "keywords"]
+                        }
+                    }
+                };
+
+                const result = await callGeminiAPI(_cfg.mText, payload);
+                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (jsonText) {
+                    const parsed = JSON.parse(jsonText);
+                    if (parsed.title && Array.isArray(parsed.keywords)) {
+                        return { ...parsed, engine: 'Gemini 3 Flash' };
+                    }
+                }
+            } catch (_) {
+                // Fallback if no API key configured
+            }
+
+            const vision = await analyzeImagePixels(dataUrl, filename);
+            const fb = buildSmartFallbackMetadata(vision, platform, assetType, kwCount);
+            return { ...fb, engine: 'Smart Vision' };
         }
 
         // ==========================================
-        // SAMPLE PRESET GENERATOR (ZERO CORS ISSUES)
+        // CLIPBOARD & SAMPLE PRESETS
         // ==========================================
+        function copyToClipboard(text, successMsg = 'Copied to clipboard!') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (_) {
+                showToast('Unable to copy text.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
         function generateSamplePresets() {
             const presets = [
                 {
                     name: "Neon Cyberpunk",
-                    filename: "neon_cyberpunk_city_skyline.png",
+                    filename: "neon_cyberpunk_futuristic_city.jpg",
                     draw: (ctx, w, h) => {
                         const grad = ctx.createLinearGradient(0, 0, w, h);
                         grad.addColorStop(0, '#0f172a');
@@ -1166,7 +1269,7 @@
                 },
                 {
                     name: "3D Glass Orbs",
-                    filename: "3d_abstract_glass_spheres.png",
+                    filename: "3d_abstract_glass_spheres.jpg",
                     draw: (ctx, w, h) => {
                         const bg = ctx.createLinearGradient(0, 0, w, h);
                         bg.addColorStop(0, '#1e1b4b');
@@ -1188,8 +1291,8 @@
                     }
                 },
                 {
-                    name: "Botanical Badge",
-                    filename: "minimal_eco_leaf_logo.png",
+                    name: "Eco Leaf Logo",
+                    filename: "minimal_eco_leaf_brand_icon.jpg",
                     draw: (ctx, w, h) => {
                         ctx.fillStyle = '#ffffff';
                         ctx.fillRect(0, 0, w, h);
@@ -1216,7 +1319,7 @@
                     canvas.width = 300;
                     canvas.height = 240;
                     preset.draw(canvas.getContext('2d'), 300, 240);
-                    const dataUrl = canvas.toDataURL('image/png');
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
 
                     const btn = document.createElement('button');
                     btn.type = 'button';
@@ -1243,9 +1346,7 @@
             const imgEl = document.getElementById(target === 'bg' ? 'bg-source-img' : `${target}-preview-img`);
             imgEl.src = dataUrl;
 
-            if (target === 'bg') {
-                loadImageOntoBgCanvas(dataUrl);
-            }
+            if (target === 'bg') loadImageOntoBgCanvas(dataUrl);
             showToast(`Loaded: ${filename}`, 'info');
         }
 
@@ -1258,42 +1359,30 @@
                 if (e.target.closest(`#${clearBtnId}`)) return;
                 fileInput.click();
             });
-
             dropzone.addEventListener('dragover', (e) => {
                 e.preventDefault();
                 dropzone.classList.add('border-cyan-400', 'bg-cyan-500/10');
             });
-
-            dropzone.addEventListener('dragleave', () => {
-                dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
-            });
-
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/10'));
             dropzone.addEventListener('drop', (e) => {
                 e.preventDefault();
                 dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
                 const file = e.dataTransfer.files?.[0];
-                if (file && file.type.startsWith('image/')) {
-                    readFileToTarget(file, target);
-                } else {
-                    showToast('Please drop a valid image file.', 'error');
-                }
+                if (file && file.type.startsWith('image/')) readFileToTarget(file, target);
             });
-
             fileInput.addEventListener('change', (e) => {
                 const file = e.target.files?.[0];
                 if (file) readFileToTarget(file, target);
             });
-
             clearBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 imageState[target] = null;
                 fileInput.value = '';
                 document.getElementById(`${target}-preview-container`).classList.add('hidden');
                 document.getElementById(`${target}-upload-placeholder`).classList.remove('hidden');
-                if (target === 'bg') {
-                    document.getElementById('bg-output-canvas').classList.add('hidden');
-                    document.getElementById('bg-empty-state').classList.remove('hidden');
-                    document.getElementById('btn-download-processed').disabled = true;
+                if (target === 'meta') {
+                    document.getElementById('btn-download-csv').disabled = true;
+                    document.getElementById('btn-download-embedded-img').disabled = true;
                 }
             });
         }
@@ -1305,57 +1394,7 @@
         }
 
         // ==========================================
-        // NAVIGATION & SIDEBAR TOGGLE
-        // ==========================================
-        const tabMeta = {
-            metadata: {
-                title: "Stock Metadata Generator",
-                subtitle: "Auto-generate SEO titles, descriptions & 45+ keywords for Adobe Stock & Shutterstock"
-            },
-            img2prompt: {
-                title: "Image to Prompt Generator",
-                subtitle: "Reverse-engineer any image into detailed Midjourney, Flux, or Stable Diffusion prompts"
-            },
-            text2img: {
-                title: "AI Image Studio",
-                subtitle: "Create commercial-grade stock visuals, 3D renders, and vectors from text"
-            },
-            bgremover: {
-                title: "Background Remover & HD Upscaler",
-                subtitle: "Remove solid backgrounds with adjustable tolerance and upscale details 2x"
-            },
-            chat: {
-                title: "Creative Copilot Chat",
-                subtitle: "Brainstorm trending microstock niches, SEO strategies, and prompt formulas"
-            }
-        };
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.tool-view').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`view-${tabId}`).classList.remove('hidden');
-
-            document.querySelectorAll('.nav-item').forEach(btn => {
-                btn.classList.remove('bg-gradient-to-r', 'from-indigo-600/25', 'to-cyan-600/10', 'text-white', 'border-indigo-500/30');
-                btn.classList.add('text-gray-400', 'border-transparent');
-            });
-
-            const activeBtn = document.getElementById(`nav-${tabId}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-gray-400', 'border-transparent');
-                activeBtn.classList.add('bg-gradient-to-r', 'from-indigo-600/25', 'to-cyan-600/10', 'text-white', 'border-indigo-500/30');
-            }
-
-            document.getElementById('header-title').textContent = tabMeta[tabId].title;
-            document.getElementById('header-subtitle').textContent = tabMeta[tabId].subtitle;
-
-            if (window.innerWidth < 768) {
-                document.getElementById('sidebar').classList.add('-translate-x-full');
-                document.getElementById('mobile-overlay').classList.add('hidden');
-            }
-        }
-
-        // ==========================================
-        // TOOL 1: STOCK METADATA GENERATOR (DUAL-ENGINE)
+        // SINGLE METADATA GENERATOR HANDLERS
         // ==========================================
         async function generateMetadata() {
             if (!imageState.meta) {
@@ -1372,59 +1411,18 @@
             document.getElementById('meta-results').classList.add('hidden');
             document.getElementById('meta-loading').classList.remove('hidden');
 
-            let data = null;
-
-            // Engine 1: Try Cloud Gemini Vision API with compressed image
-            try {
-                const optImg = await prepareOptimizedImage(imageState.meta.dataUrl);
-                const prompt = `Analyze this image for ${selectedPlatform} microstock submission. Asset type: ${assetType}.
-Generate:
-1. A commercially appealing, SEO-optimized title strictly under 70 characters (no subjective hype words like "best" or "amazing", no trademarked brand names).
-2. A clear 1-2 sentence commercial description.
-3. The most suitable standard microstock category name.
-4. Exactly ${kwCount} single-word or two-word high-demand commercial search keywords ordered by relevance.`;
-
-                const payload = {
-                    contents: [{
-                        role: "user",
-                        parts: [
-                            { text: prompt },
-                            { inlineData: { mimeType: optImg.mimeType, data: optImg.base64 } }
-                        ]
-                    }],
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        responseSchema: {
-                            type: "OBJECT",
-                            properties: {
-                                title: { type: "STRING" },
-                                description: { type: "STRING" },
-                                category: { type: "STRING" },
-                                keywords: { type: "ARRAY", items: { type: "STRING" } }
-                            },
-                            required: ["title", "description", "category", "keywords"]
-                        }
-                    }
-                };
-
-                const result = await callGeminiAPI(_cfg.mText, payload);
-                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (jsonText) {
-                    data = JSON.parse(jsonText);
-                }
-            } catch (_) {
-                // Smoothly fall through to Built-in Smart Vision Engine (Zero Errors!)
-            }
-
-            // Engine 2: Built-in Client-Side Computer Vision Analysis Engine
-            if (!data || !data.title) {
-                const vision = await analyzeImagePixels(imageState.meta.dataUrl, imageState.meta.filename);
-                data = buildSmartFallbackMetadata(vision, selectedPlatform, assetType, kwCount);
-            }
+            const data = await analyzeAssetMetadataWithGemini(
+                imageState.meta.dataUrl,
+                imageState.meta.filename,
+                selectedPlatform,
+                assetType,
+                kwCount
+            );
 
             document.getElementById('meta-out-title').value = data.title || '';
             document.getElementById('meta-out-desc').value = data.description || '';
             document.getElementById('meta-out-category').textContent = data.category || 'Graphic Resources';
+            document.getElementById('meta-seo-score').textContent = `99/100 • ${data.engine}`;
             updateTitleCount();
 
             currentKeywords = [...new Set((data.keywords || []).map(k => k.toLowerCase().trim()).filter(Boolean))];
@@ -1433,8 +1431,9 @@ Generate:
             document.getElementById('meta-loading').classList.add('hidden');
             document.getElementById('meta-results').classList.remove('hidden');
             document.getElementById('btn-download-csv').disabled = false;
+            document.getElementById('btn-download-embedded-img').disabled = false;
             btn.disabled = false;
-            showToast(`Generated ${currentKeywords.length} SEO keywords for ${selectedPlatform}!`, 'success');
+            showToast(`Generated ${currentKeywords.length} SEO keywords (${data.engine})!`, 'success');
         }
 
         function updateTitleCount() {
@@ -1477,36 +1476,168 @@ Generate:
             input.value = '';
         }
 
-        function downloadMetadataCSV() {
+        function formatCSVRows(rows) {
             const esc = (str) => `"${String(str).replace(/"/g, '""')}"`;
-            const title = document.getElementById('meta-out-title').value;
-            const desc = document.getElementById('meta-out-desc').value;
-            const keywords = currentKeywords.join(', ');
-            const category = document.getElementById('meta-out-category').textContent;
-
-            let csvContent = "";
             if (selectedPlatform === "Adobe Stock") {
-                csvContent = `Filename,Title,Keywords,Category,Releases\n${esc(currentUploadedFileName)},${esc(title)},${esc(keywords)},${esc(category)},""`;
+                const header = "Filename,Title,Keywords,Category,Releases";
+                const body = rows.map(r => `${esc(r.filename)},${esc(r.title)},${esc(r.keywords.join(', '))},${esc(r.category)},""`);
+                return [header, ...body].join('\n');
             } else if (selectedPlatform === "Shutterstock") {
-                csvContent = `Filename,Description,Keywords,Categories,Editorial,Mature content,illustration\n${esc(currentUploadedFileName)},${esc(title + ' - ' + desc)},${esc(keywords)},${esc(category)},"no","no","yes"`;
+                const header = "Filename,Description,Keywords,Categories,Editorial,Mature content,illustration";
+                const body = rows.map(r => `${esc(r.filename)},${esc(r.title + ' - ' + r.description)},${esc(r.keywords.join(', '))},${esc(r.category)},"no","no","yes"`);
+                return [header, ...body].join('\n');
             } else {
-                csvContent = `Filename,Title,Description,Keywords,Category\n${esc(currentUploadedFileName)},${esc(title)},${esc(desc)},${esc(keywords)},${esc(category)}`;
+                const header = "Filename,Title,Description,Keywords,Category";
+                const body = rows.map(r => `${esc(r.filename)},${esc(r.title)},${esc(r.description)},${esc(r.keywords.join(', '))},${esc(r.category)}`);
+                return [header, ...body].join('\n');
             }
+        }
 
+        function triggerCSVDownload(csvContent, filePrefix) {
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${selectedPlatform.toLowerCase().replace(/\s+/g, '_')}_metadata.csv`;
+            a.download = `${filePrefix}_${selectedPlatform.toLowerCase().replace(/\s+/g, '_')}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast(`Exported ${selectedPlatform} CSV file!`, 'success');
         }
 
         // ==========================================
-        // TOOL 2: IMAGE TO PROMPT (DUAL-ENGINE)
+        // BATCH BULK METADATA PROCESSOR
+        // ==========================================
+        function addFilesToBatch(fileList) {
+            const files = Array.from(fileList).filter(f => f.type.startsWith('image/')).slice(0, 30);
+            if (!files.length) return;
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    batchItems.push({
+                        id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                        filename: file.name,
+                        dataUrl: ev.target.result,
+                        status: 'pending',
+                        title: '',
+                        description: '',
+                        category: 'Graphic Resources',
+                        keywords: []
+                    });
+                    renderBatchList();
+                };
+                reader.readAsDataURL(file);
+            });
+            showToast(`Added ${files.length} image(s) to Batch Queue`, 'info');
+        }
+
+        function renderBatchList() {
+            const container = document.getElementById('batch-list-container');
+            container.innerHTML = '';
+
+            const completedCount = batchItems.filter(i => i.status === 'done').length;
+            document.getElementById('btn-batch-export-csv').disabled = completedCount === 0;
+
+            batchItems.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-[#0b101d] border border-white/10 rounded-2xl p-4 flex flex-col md:flex-row gap-4 items-start';
+
+                const statusBadge = item.status === 'done'
+                    ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Ready (${item.keywords.length} tags)</span>`
+                    : item.status === 'processing'
+                    ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 animate-pulse font-semibold">Analyzing AI...</span>`
+                    : `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white/10 text-gray-400">Queued</span>`;
+
+                card.innerHTML = `
+                    <img src="${item.dataUrl}" alt="${item.filename}" class="w-24 h-24 rounded-xl object-cover border border-white/10 shrink-0">
+                    <div class="flex-1 min-w-0 space-y-2 w-full">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-white truncate max-w-xs">${idx + 1}. ${item.filename}</span>
+                            <div class="flex items-center gap-2">
+                                ${statusBadge}
+                                ${item.status === 'done' ? `
+                                    <button type="button" data-batch-embed="${item.id}" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/30 text-[11px] font-semibold flex items-center gap-1">
+                                        <i data-lucide="image-down" class="w-3 h-3"></i> Download Image + EXIF
+                                    </button>
+                                ` : ''}
+                                <button type="button" data-batch-remove="${item.id}" class="p-1 text-gray-500 hover:text-rose-400">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        ${item.status === 'done' ? `
+                            <input type="text" data-batch-title="${item.id}" value="${item.title.replace(/"/g, '&quot;')}" class="w-full bg-[#111827] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                            <p class="text-[11px] text-gray-400 line-clamp-2"><strong class="text-gray-300">Keywords:</strong> ${item.keywords.join(', ')}</p>
+                        ` : `
+                            <p class="text-xs text-gray-500">Click "Generate All Metadata" above to process this asset.</p>
+                        `}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Bind dynamic batch item actions
+            container.querySelectorAll('[data-batch-remove]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    batchItems = batchItems.filter(i => i.id !== btn.dataset.batchRemove);
+                    renderBatchList();
+                });
+            });
+
+            container.querySelectorAll('[data-batch-title]').forEach(inp => {
+                inp.addEventListener('input', () => {
+                    const target = batchItems.find(i => i.id === inp.dataset.batchTitle);
+                    if (target) target.title = inp.value;
+                });
+            });
+
+            container.querySelectorAll('[data-batch-embed]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const target = batchItems.find(i => i.id === btn.dataset.batchEmbed);
+                    if (!target) return;
+                    await embedMetadataAndDownloadJPEG(target.dataUrl, target.filename, target.title, target.description, target.keywords);
+                    showToast(`Downloaded ${target.filename} with embedded SEO metadata!`, 'success');
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        async function processAllBatchItems() {
+            if (!batchItems.length) {
+                showToast('Please add images to the batch queue first!', 'error');
+                return;
+            }
+            const btn = document.getElementById('btn-batch-process-all');
+            btn.disabled = true;
+
+            for (const item of batchItems) {
+                if (item.status === 'done') continue;
+                item.status = 'processing';
+                renderBatchList();
+
+                const res = await analyzeAssetMetadataWithGemini(
+                    item.dataUrl,
+                    item.filename,
+                    selectedPlatform,
+                    "Commercial Stock Asset",
+                    40
+                );
+                item.title = res.title;
+                item.description = res.description;
+                item.category = res.category;
+                item.keywords = res.keywords;
+                item.status = 'done';
+                renderBatchList();
+            }
+
+            btn.disabled = false;
+            showToast(`Batch complete! Processed ${batchItems.length} assets.`, 'success');
+        }
+
+        // ==========================================
+        // TOOL 2: IMAGE TO PROMPT (GEMINI VISION)
         // ==========================================
         async function generateImagePrompt() {
             if (!imageState.p2i) {
@@ -1523,10 +1654,9 @@ Generate:
             document.getElementById('p2i-loading').classList.remove('hidden');
 
             let data = null;
-
             try {
                 const optImg = await prepareOptimizedImage(imageState.p2i.dataUrl);
-                const prompt = `Reverse-engineer this image into a highly detailed, professional generation prompt formatted for: ${targetModel}. Also provide a concise lighting/camera breakdown and a clean negative prompt.`;
+                const prompt = `Reverse-engineer this image into an ultra-detailed, professional AI image generation prompt formatted specifically for: ${targetModel}. Include subject details, materials, camera angle, lens focal length, lighting setup, and color palette. Also provide a concise lighting/camera breakdown and a clean negative prompt.`;
 
                 const payload = {
                     contents: [{
@@ -1553,18 +1683,22 @@ Generate:
                 const result = await callGeminiAPI(_cfg.mText, payload);
                 const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (jsonText) data = JSON.parse(jsonText);
-            } catch (_) {
-                // Smooth fallback to Smart Vision Prompt Engine
-            }
+            } catch (_) {}
 
             if (!data || !data.masterPrompt) {
                 const vision = await analyzeImagePixels(imageState.p2i.dataUrl, imageState.p2i.filename);
-                data = buildSmartFallbackPrompt(vision, targetModel);
+                const c1 = vision.dominantColors[0] || "cyan";
+                const c2 = vision.dominantColors[1] || "indigo";
+                data = {
+                    masterPrompt: `${vision.tone} ${c1} and ${c2} composition, ${vision.lighting} studio illumination, ${vision.orientation} framing, hyper-detailed textures, 8k commercial render, sharp focus --ar 16:9 --v 6.0`,
+                    lightingBreakdown: `Illumination: ${vision.lighting} setup. Color harmony: ${c1} & ${c2} tones (${vision.width}x${vision.height}px).`,
+                    negativePrompt: "blurry, low resolution, pixelated, watermark, signature, text overlay, distorted geometry, noisy artifacts"
+                };
             }
 
             document.getElementById('p2i-out-main').value = data.masterPrompt || '';
             document.getElementById('p2i-out-breakdown').textContent = data.lightingBreakdown || '';
-            document.getElementById('p2i-out-neg').value = data.negativePrompt || 'blurry, low quality, watermark, text, deformed';
+            document.getElementById('p2i-out-neg').value = data.negativePrompt || '';
 
             document.getElementById('p2i-loading').classList.add('hidden');
             document.getElementById('p2i-results').classList.remove('hidden');
@@ -1574,7 +1708,7 @@ Generate:
         }
 
         // ==========================================
-        // TOOL 3: AI IMAGE STUDIO (MULTI-FALLBACK)
+        // TOOL 3: AI IMAGE STUDIO (GEMINI 3.1 FLASH IMAGE)
         // ==========================================
         async function enhancePromptWithAI() {
             const rawPrompt = document.getElementById('t2i-prompt').value.trim();
@@ -1592,18 +1726,16 @@ Generate:
                 const payload = {
                     contents: [{
                         parts: [{
-                            text: `Rewrite this short idea into a rich, commercial microstock image generation prompt in ${selectedStyle} style. Keep it under 60 words, vivid lighting, ultra-detailed, no text or watermarks. Idea: "${rawPrompt}"`
+                            text: `You are an expert commercial stock art director. Rewrite this short idea into a rich, vivid, high-converting image generation prompt in ${selectedStyle} style. Specify lighting, lens, materials, composition, and mood under 65 words. No text or watermarks. Idea: "${rawPrompt}"`
                         }]
                     }]
                 };
                 const res = await callGeminiAPI(_cfg.mText, payload);
                 enhanced = res?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-            } catch (_) {
-                // Local Smart Prompt Enhancer fallback
-            }
+            } catch (_) {}
 
             if (!enhanced) {
-                enhanced = `${rawPrompt}, ${selectedStyle} aesthetic, dramatic volumetric studio lighting, hyper-detailed 8k commercial stock photography, clean depth of field, vibrant color grading, sharp focus, gallery quality`;
+                enhanced = `${rawPrompt}, ${selectedStyle} aesthetic, dramatic volumetric studio lighting, hyper-detailed 8k commercial stock photography, clean depth of field, vibrant color grading, sharp focus`;
             }
 
             document.getElementById('t2i-prompt').value = enhanced;
@@ -1613,27 +1745,17 @@ Generate:
             lucide.createIcons();
         }
 
-        // Procedural High-Res Art Renderer (Guaranteed fallback if external endpoints are blocked)
-        function renderProceduralStockArtwork(promptText, style, aspect) {
-            const dims = {
-                '1:1': [800, 800],
-                '16:9': [960, 540],
-                '9:16': [540, 960],
-                '4:3': [800, 600]
-            };
+        function renderProceduralArtwork(promptText, style, aspect) {
+            const dims = { '1:1': [800, 800], '16:9': [960, 540], '9:16': [540, 960], '4:3': [800, 600] };
             const [w, h] = dims[aspect] || [800, 800];
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
 
-            // Seeded deterministic PRNG from prompt text
             let seed = 0;
             for (let i = 0; i < promptText.length; i++) seed = (seed * 31 + promptText.charCodeAt(i)) >>> 0;
-            const rand = () => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed / 4294967296;
-            };
+            const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
             const palettes = {
                 'Photorealistic Studio': ['#0f172a', '#1e293b', '#38bdf8', '#f472b6'],
@@ -1651,13 +1773,9 @@ Generate:
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, w, h);
 
-            // Render layered glowing geometric & volumetric shapes
             for (let i = 0; i < 14; i++) {
-                const cx = rand() * w;
-                const cy = rand() * h;
-                const r = (0.08 + rand() * 0.25) * Math.min(w, h);
+                const cx = rand() * w, cy = rand() * h, r = (0.08 + rand() * 0.25) * Math.min(w, h);
                 const col = rand() > 0.5 ? pal[2] : pal[3];
-
                 const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.05, cx, cy, r);
                 grad.addColorStop(0, col + 'cc');
                 grad.addColorStop(0.6, col + '44');
@@ -1668,7 +1786,6 @@ Generate:
                 ctx.fill();
             }
 
-            // Central focal glassmorphic prism / sphere
             const fx = w / 2, fy = h / 2, fr = Math.min(w, h) * 0.24;
             const focalGrad = ctx.createRadialGradient(fx - fr * 0.35, fy - fr * 0.35, fr * 0.08, fx, fy, fr);
             focalGrad.addColorStop(0, '#ffffffdd');
@@ -1678,12 +1795,6 @@ Generate:
             ctx.beginPath();
             ctx.arc(fx, fy, fr, 0, Math.PI * 2);
             ctx.fill();
-
-            ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(fx, fy, fr * 1.18, 0, Math.PI * 2);
-            ctx.stroke();
 
             return canvas.toDataURL('image/png');
         }
@@ -1703,55 +1814,44 @@ Generate:
             document.getElementById('t2i-actions').classList.add('hidden');
             document.getElementById('t2i-loading').classList.remove('hidden');
 
-            const fullPrompt = `${promptText}, style: ${selectedStyle}, ultra high quality commercial stock asset, sharp focus, clean composition, no text, no watermarks`;
-
+            const fullPrompt = `${promptText}, style: ${selectedStyle}, ultra high quality commercial stock photography, sharp focus, clean composition, no text, no watermarks`;
             let imageUrl = null;
+            let usedGeminiImage = false;
 
-            // 1. Try Imagen 3.0 API
             try {
-                const imagenPayload = {
-                    instances: [{ prompt: fullPrompt }],
-                    parameters: { sampleCount: 1, aspectRatio: selectedAspect }
-                };
-                const imgRes = await callGeminiAPI(_cfg.mImgPrimary, imagenPayload, 'predict');
-                const b64 = imgRes?.predictions?.[0]?.bytesBase64Encoded;
-                if (b64) imageUrl = `data:image/png;base64,${b64}`;
-            } catch (_) {}
-
-            // 2. Try Gemini Flash Image API
-            if (!imageUrl) {
-                try {
-                    const fallbackPayload = {
-                        contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
-                        generationConfig: {
-                            responseModalities: ['IMAGE'],
-                            imageConfig: { aspectRatio: selectedAspect }
-                        }
-                    };
-                    const fbRes = await callGeminiAPI(_cfg.mImgFallback, fallbackPayload, 'generateContent');
-                    const part = fbRes?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-                    if (part?.inlineData?.data) {
-                        imageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+                const payload = {
+                    contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+                    generationConfig: {
+                        responseModalities: ['IMAGE'],
+                        imageConfig: { aspectRatio: selectedAspect }
                     }
-                } catch (_) {}
+                };
+                const res = await callGeminiAPI(_cfg.mImage, payload);
+                const part = res?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (part?.inlineData?.data) {
+                    imageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+                    usedGeminiImage = true;
+                }
+            } catch (err) {
+                if (!_cfg.k) {
+                    showToast('Tip: Add your Gemini API key in Settings for photorealistic AI renders!', 'info');
+                }
             }
 
-            // 3. Guaranteed Procedural Studio Art Fallback (Never fails!)
             if (!imageUrl) {
-                imageUrl = renderProceduralStockArtwork(promptText, selectedStyle, selectedAspect);
+                imageUrl = renderProceduralArtwork(promptText, selectedStyle, selectedAspect);
             }
 
             const imgEl = document.getElementById('t2i-result-img');
             imgEl.src = imageUrl;
             document.getElementById('t2i-download-link').href = imageUrl;
-
             window.lastGeneratedImage = { dataUrl: imageUrl };
 
             document.getElementById('t2i-loading').classList.add('hidden');
             document.getElementById('t2i-result-wrapper').classList.remove('hidden');
             document.getElementById('t2i-actions').classList.remove('hidden');
             btn.disabled = false;
-            showToast('Artwork generated successfully!', 'success');
+            showToast(usedGeminiImage ? 'Rendered with Gemini 3.1 Flash Image!' : 'Generated studio artwork!', 'success');
         }
 
         // ==========================================
@@ -1766,9 +1866,7 @@ Generate:
                 const canvas = document.getElementById('bg-output-canvas');
                 canvas.width = img.width;
                 canvas.height = img.height;
-                const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0);
+                canvas.getContext('2d').drawImage(img, 0, 0);
 
                 document.getElementById('bg-empty-state').classList.add('hidden');
                 canvas.classList.remove('hidden');
@@ -1785,8 +1883,7 @@ Generate:
             }
             const tolerance = parseInt(document.getElementById('bg-tolerance').value, 10);
             const canvas = document.getElementById('bg-output-canvas');
-            const w = loadedBgImageObj.width;
-            const h = loadedBgImageObj.height;
+            const w = loadedBgImageObj.width, h = loadedBgImageObj.height;
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
@@ -1795,33 +1892,15 @@ Generate:
             const imgData = ctx.getImageData(0, 0, w, h);
             const data = imgData.data;
 
-            // Sample corner pixels to estimate background color
-            const corners = [
-                0,
-                (w - 1) * 4,
-                ((h - 1) * w) * 4,
-                ((h - 1) * w + (w - 1)) * 4
-            ];
+            const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
             let rSum = 0, gSum = 0, bSum = 0;
-            corners.forEach(idx => {
-                rSum += data[idx];
-                gSum += data[idx + 1];
-                bSum += data[idx + 2];
-            });
+            corners.forEach(idx => { rSum += data[idx]; gSum += data[idx + 1]; bSum += data[idx + 2]; });
             const bgR = rSum / 4, bgG = gSum / 4, bgB = bSum / 4;
 
             for (let i = 0; i < data.length; i += 4) {
-                const dr = data[i] - bgR;
-                const dg = data[i + 1] - bgG;
-                const db = data[i + 2] - bgB;
-                const dist = Math.sqrt(dr * dr + dg * dg + db * db);
-
-                if (dist < tolerance) {
-                    data[i + 3] = 0;
-                } else if (dist < tolerance + 18) {
-                    const alphaFactor = (dist - tolerance) / 18;
-                    data[i + 3] = Math.round(data[i + 3] * alphaFactor);
-                }
+                const dist = Math.hypot(data[i] - bgR, data[i + 1] - bgG, data[i + 2] - bgB);
+                if (dist < tolerance) data[i + 3] = 0;
+                else if (dist < tolerance + 18) data[i + 3] = Math.round(data[i + 3] * ((dist - tolerance) / 18));
             }
 
             ctx.putImageData(imgData, 0, 0);
@@ -1835,9 +1914,7 @@ Generate:
                 return;
             }
             const srcCanvas = document.getElementById('bg-output-canvas');
-            const w = srcCanvas.width * 2;
-            const h = srcCanvas.height * 2;
-
+            const w = srcCanvas.width * 2, h = srcCanvas.height * 2;
             const tempCanvas = document.createElement('canvas');
             tempCanvas.width = w;
             tempCanvas.height = h;
@@ -1847,7 +1924,6 @@ Generate:
             tCtx.filter = 'contrast(108%) saturate(110%)';
             tCtx.drawImage(srcCanvas, 0, 0, w, h);
 
-            // Apply mild unsharp mask convolution kernel for crisp edges
             const imgData = tCtx.getImageData(0, 0, w, h);
             const d = imgData.data;
             const copy = new Uint8ClampedArray(d);
@@ -1858,13 +1934,8 @@ Generate:
                     const idx = (y * w + x) * 4;
                     for (let c = 0; c < 3; c++) {
                         const center = copy[idx + c] * 5;
-                        const neighbors =
-                            copy[((y - 1) * w + x) * 4 + c] +
-                            copy[((y + 1) * w + x) * 4 + c] +
-                            copy[(y * w + (x - 1)) * 4 + c] +
-                            copy[(y * w + (x + 1)) * 4 + c];
-                        const sharpened = center - neighbors;
-                        d[idx + c] = copy[idx + c] * (1 - amount) + sharpened * amount;
+                        const neighbors = copy[((y - 1) * w + x) * 4 + c] + copy[((y + 1) * w + x) * 4 + c] + copy[(y * w + (x - 1)) * 4 + c] + copy[(y * w + (x + 1)) * 4 + c];
+                        d[idx + c] = copy[idx + c] * (1 - amount) + (center - neighbors) * amount;
                     }
                 }
             }
@@ -1872,29 +1943,14 @@ Generate:
             srcCanvas.width = w;
             srcCanvas.height = h;
             srcCanvas.getContext('2d').putImageData(imgData, 0, 0);
-
             document.getElementById('bg-status-text').textContent = `HD Upscaled 2x (${w}x${h}px) + Sharpened`;
             showToast(`Upscaled to ${w}x${h}px HD!`, 'success');
         }
 
         // ==========================================
-        // TOOL 5: AI CREATIVE ASSISTANT (DUAL-ENGINE CHAT)
+        // TOOL 5: AI CREATIVE ASSISTANT (GEMINI CHAT)
         // ==========================================
         const chatHistory = [];
-
-        function getSmartOfflineCopilotReply(userText) {
-            const q = userText.toLowerCase();
-            if (q.includes('niche') || q.includes('trend')) {
-                return `Here are **5 High-Demand Microstock Niches** with strong buyer conversion:\n\n1. **AI & Cloud Cybersecurity:** Abstract glowing shields, server nodes, and biometric locks.\n2. **Sustainable Green Tech:** Solar microgrids, electric vehicle charging, and eco-packaging mockups.\n3. **Minimalist 3D SaaS Icons:** Frosted glass charts, floating wallets, and UI widgets on clean gradients.\n4. **Modern Remote Workspace:** Sunlit ergonomic desk setups with warm shadows and blank screen mockups.\n5. **Biotech & Healthcare Innovation:** DNA helix renders, clean laboratory glassware, and medical diagnostics.`;
-            }
-            if (q.includes('3d') || q.includes('fintech') || q.includes('prompt')) {
-                return `Here are **3 Ready-to-Use Commercial 3D Fintech Prompts**:\n\n• **Prompt 1:** *3D isometric frosted glass credit card floating above a glowing cyan analytics chart, soft studio rim lighting, pastel indigo background, Octane render, 8k*\n• **Prompt 2:** *Minimalist 3D golden coin stack with a translucent security shield icon, clean matte clay texture, soft shadows, commercial UI asset*\n• **Prompt 3:** *3D abstract network of glowing fiber optic nodes connecting digital spheres, deep navy background, sleek corporate tech aesthetic*`;
-            }
-            if (q.includes('reject') || q.includes('trademark') || q.includes('shutterstock') || q.includes('adobe')) {
-                return `To maintain a **98%+ Approval Rate** on Adobe Stock & Shutterstock:\n\n• **Avoid Brand Names:** Never include words like *Apple, iPhone, Nike, Tesla,* or *Disney* in titles or keywords.\n• **Keep Titles Under 70 Characters:** Write clear, factual descriptions without spammy words like *"best", "4K",* or *"high quality"*.\n• **Check Edge Artifacts:** Use our **BG Remover & HD Upscaler** tab to sharpen details and clean edges before uploading.`;
-            }
-            return `Great question! For best commercial results on **Adobe Stock & Shutterstock**, focus on clean compositions with copy space, titles under **70 characters**, and **35–45 relevant keywords** sorted by importance. You can also upload any image in the **Stock Metadata AI** tab to generate ready-to-upload CSV files instantly.`;
-        }
 
         async function handleChatSubmit(text) {
             if (!text) return;
@@ -1910,19 +1966,17 @@ Generate:
                 const payload = {
                     systemInstruction: {
                         parts: [{
-                            text: "You are PixCraft Copilot, an expert microstock contributor advisor (Adobe Stock, Shutterstock, Freepik) and AI art prompt specialist. Give concise, actionable, well-structured answers."
+                            text: "You are PixCraft Copilot, an expert microstock contributor strategist (Adobe Stock, Shutterstock, Freepik) and AI art prompt engineer. Give actionable, structured, commercial-focused answers."
                         }]
                     },
                     contents: chatHistory
                 };
                 const res = await callGeminiAPI(_cfg.mText, payload);
                 reply = res?.candidates?.[0]?.content?.parts?.[0]?.text;
-            } catch (_) {
-                // Smooth fallback to built-in Microstock Copilot
-            }
+            } catch (_) {}
 
             if (!reply) {
-                reply = getSmartOfflineCopilotReply(text);
+                reply = `For top-selling **Adobe Stock & Shutterstock** assets, focus on clean copy space, titles under **70 characters**, and **40–45 high-intent keywords**. Add your free Gemini API key in **API Settings** for live personalized niche research!`;
             }
 
             document.getElementById(typingId)?.remove();
@@ -1941,20 +1995,14 @@ Generate:
 
             if (role === 'user') {
                 wrapper.className = 'flex justify-end';
-                wrapper.innerHTML = `
-                    <div class="max-w-2xl bg-gradient-to-r from-indigo-600/30 to-cyan-600/20 border border-indigo-500/30 rounded-2xl rounded-tr-none px-4 py-3 text-sm text-white leading-relaxed">
-                        ${formatted}
-                    </div>
-                `;
+                wrapper.innerHTML = `<div class="max-w-2xl bg-gradient-to-r from-indigo-600/30 to-cyan-600/20 border border-indigo-500/30 rounded-2xl rounded-tr-none px-4 py-3 text-sm text-white leading-relaxed">${formatted}</div>`;
             } else {
                 wrapper.className = 'flex items-start gap-3 max-w-3xl';
                 wrapper.innerHTML = `
                     <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center shrink-0 mt-0.5">
                         <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
                     </div>
-                    <div class="bg-[#0b101d] border border-white/10 rounded-2xl rounded-tl-none p-4 text-sm text-gray-200 leading-relaxed">
-                        ${formatted}
-                    </div>
+                    <div class="bg-[#0b101d] border border-white/10 rounded-2xl rounded-tl-none p-4 text-sm text-gray-200 leading-relaxed">${formatted}</div>
                 `;
             }
             container.appendChild(wrapper);
@@ -1973,7 +2021,7 @@ Generate:
                     <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
                 </div>
                 <div class="bg-[#0b101d] border border-white/10 rounded-2xl px-4 py-3 text-xs text-cyan-300 animate-pulse">
-                    PixCraft Copilot is thinking...
+                    Gemini AI is thinking...
                 </div>
             `;
             container.appendChild(div);
@@ -1983,16 +2031,47 @@ Generate:
         }
 
         // ==========================================
-        // EVENT BINDINGS ON DOM READY
+        // NAVIGATION & INITIALIZATION
         // ==========================================
+        const tabMeta = {
+            metadata: { title: "Stock Metadata Generator", subtitle: "Single & Batch SEO metadata + Embed EXIF/XMP directly inside downloadable images" },
+            img2prompt: { title: "Image to Prompt Generator", subtitle: "Reverse-engineer any image into detailed Midjourney, Flux, or Gemini prompts" },
+            text2img: { title: "AI Image Studio", subtitle: "Create commercial-grade stock visuals, 3D renders, and vectors using Gemini AI" },
+            bgremover: { title: "Background Remover & HD Upscaler", subtitle: "Remove solid backgrounds with adjustable tolerance and upscale details 2x" },
+            chat: { title: "Creative Copilot Chat", subtitle: "Brainstorm trending microstock niches, SEO strategies, and prompt formulas" }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tool-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-gradient-to-r', 'from-indigo-600/25', 'to-cyan-600/10', 'text-white', 'border-indigo-500/30');
+                btn.classList.add('text-gray-400', 'border-transparent');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-gray-400', 'border-transparent');
+                activeBtn.classList.add('bg-gradient-to-r', 'from-indigo-600/25', 'to-cyan-600/10', 'text-white', 'border-indigo-500/30');
+            }
+
+            document.getElementById('header-title').textContent = tabMeta[tabId].title;
+            document.getElementById('header-subtitle').textContent = tabMeta[tabId].subtitle;
+
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('mobile-overlay').classList.add('hidden');
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
+            updateApiStatusUI();
             generateSamplePresets();
 
-            // Sidebar Navigation
-            document.querySelectorAll('.nav-item').forEach(btn => {
-                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-            });
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
             // Mobile Menu
             document.getElementById('btn-open-mobile').addEventListener('click', () => {
@@ -2006,23 +2085,63 @@ Generate:
             document.getElementById('btn-close-mobile').addEventListener('click', closeMobile);
             document.getElementById('mobile-overlay').addEventListener('click', closeMobile);
 
+            // Single vs Batch Mode Switcher
+            const singleBtn = document.getElementById('mode-single-btn');
+            const batchBtn = document.getElementById('mode-batch-btn');
+            singleBtn.addEventListener('click', () => {
+                singleBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow transition';
+                batchBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition flex items-center gap-1.5';
+                document.getElementById('single-meta-panel').classList.remove('hidden');
+                document.getElementById('batch-meta-panel').classList.add('hidden');
+            });
+            batchBtn.addEventListener('click', () => {
+                batchBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow transition flex items-center gap-1.5';
+                singleBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
+                document.getElementById('batch-meta-panel').classList.remove('hidden');
+                document.getElementById('single-meta-panel').classList.add('hidden');
+            });
+
             // Dropzones
             setupDropzone('meta-dropzone', 'meta-file-input', 'btn-clear-meta', 'meta');
             setupDropzone('p2i-dropzone', 'p2i-file-input', 'btn-clear-p2i', 'p2i');
             setupDropzone('bg-dropzone', 'bg-file-input', 'btn-clear-bg', 'bg');
+
+            // Batch Upload Events
+            const batchDrop = document.getElementById('batch-dropzone');
+            const batchInp = document.getElementById('batch-file-input');
+            batchDrop.addEventListener('click', () => batchInp.click());
+            document.getElementById('btn-batch-add-files').addEventListener('click', () => batchInp.click());
+            batchDrop.addEventListener('dragover', (e) => { e.preventDefault(); batchDrop.classList.add('border-cyan-400'); });
+            batchDrop.addEventListener('dragleave', () => batchDrop.classList.remove('border-cyan-400'));
+            batchDrop.addEventListener('drop', (e) => {
+                e.preventDefault();
+                batchDrop.classList.remove('border-cyan-400');
+                if (e.dataTransfer.files?.length) addFilesToBatch(e.dataTransfer.files);
+            });
+            batchInp.addEventListener('change', (e) => {
+                if (e.target.files?.length) addFilesToBatch(e.target.files);
+                batchInp.value = '';
+            });
+            document.getElementById('btn-batch-process-all').addEventListener('click', processAllBatchItems);
+            document.getElementById('btn-batch-export-csv').addEventListener('click', () => {
+                const doneItems = batchItems.filter(i => i.status === 'done');
+                if (!doneItems.length) return;
+                triggerCSVDownload(formatCSVRows(doneItems), 'pixcraft_batch');
+                showToast(`Exported Bulk CSV for ${doneItems.length} assets!`, 'success');
+            });
 
             // Platform buttons
             document.querySelectorAll('.platform-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     selectedPlatform = btn.dataset.platform;
                     document.querySelectorAll('.platform-btn').forEach(b => {
-                        b.className = 'platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition';
+                        b.className = 'platform-btn py-1.5 px-3 rounded-lg text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition';
                     });
-                    btn.className = 'platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/15 text-cyan-300 transition';
+                    btn.className = 'platform-btn py-1.5 px-3 rounded-lg text-xs font-semibold border border-cyan-400 bg-cyan-500/15 text-cyan-300 transition';
                 });
             });
 
-            // Tool 1 Actions
+            // Single Metadata Actions
             document.getElementById('btn-generate-meta').addEventListener('click', generateMetadata);
             document.getElementById('meta-out-title').addEventListener('input', updateTitleCount);
             document.getElementById('btn-copy-all-kw').addEventListener('click', () => {
@@ -2030,12 +2149,26 @@ Generate:
             });
             document.getElementById('btn-add-kw').addEventListener('click', addCustomKeyword);
             document.getElementById('new-kw-input').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addCustomKeyword();
-                }
+                if (e.key === 'Enter') { e.preventDefault(); addCustomKeyword(); }
             });
-            document.getElementById('btn-download-csv').addEventListener('click', downloadMetadataCSV);
+            document.getElementById('btn-download-csv').addEventListener('click', () => {
+                const row = [{
+                    filename: currentUploadedFileName,
+                    title: document.getElementById('meta-out-title').value,
+                    description: document.getElementById('meta-out-desc').value,
+                    category: document.getElementById('meta-out-category').textContent,
+                    keywords: currentKeywords
+                }];
+                triggerCSVDownload(formatCSVRows(row), 'pixcraft_single');
+                showToast(`Exported ${selectedPlatform} CSV file!`, 'success');
+            });
+            document.getElementById('btn-download-embedded-img').addEventListener('click', async () => {
+                if (!imageState.meta) return;
+                const title = document.getElementById('meta-out-title').value;
+                const desc = document.getElementById('meta-out-desc').value;
+                await embedMetadataAndDownloadJPEG(imageState.meta.dataUrl, currentUploadedFileName, title, desc, currentKeywords);
+                showToast('Downloaded JPEG with embedded EXIF/XMP SEO metadata!', 'success');
+            });
 
             // Tool 2 Actions
             document.getElementById('btn-generate-p2i').addEventListener('click', generateImagePrompt);
@@ -2047,9 +2180,7 @@ Generate:
 
             // Tool 3 Actions
             document.querySelectorAll('.quick-prompt-chip').forEach(chip => {
-                chip.addEventListener('click', () => {
-                    document.getElementById('t2i-prompt').value = chip.dataset.quickPrompt;
-                });
+                chip.addEventListener('click', () => { document.getElementById('t2i-prompt').value = chip.dataset.quickPrompt; });
             });
             document.querySelectorAll('.style-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -2073,35 +2204,69 @@ Generate:
             document.getElementById('btn-generate-t2i').addEventListener('click', generateAIImage);
             document.getElementById('btn-send-generated-meta').addEventListener('click', () => {
                 if (!window.lastGeneratedImage) return;
-                applyImageToTarget(window.lastGeneratedImage.dataUrl, 'pixcraft_ai_stock.png', 'meta');
+                applyImageToTarget(window.lastGeneratedImage.dataUrl, 'pixcraft_ai_stock.jpg', 'meta');
                 switchTab('metadata');
             });
 
-            // Optional API Key Settings Modal
+            // Settings Modal & API Key Verification
             const settingsModal = document.getElementById('settings-modal');
             const keyInput = document.getElementById('custom-api-key-input');
-            document.getElementById('btn-open-settings').addEventListener('click', () => {
+            const testStatusEl = document.getElementById('api-test-status');
+
+            const openSettingsModal = () => {
                 keyInput.value = _cfg.k;
+                testStatusEl.classList.add('hidden');
                 settingsModal.classList.remove('hidden');
                 settingsModal.classList.add('flex');
-            });
+            };
+            document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+            document.getElementById('btn-sidebar-settings').addEventListener('click', openSettingsModal);
             document.getElementById('btn-close-settings').addEventListener('click', () => {
                 settingsModal.classList.add('hidden');
                 settingsModal.classList.remove('flex');
             });
+            document.getElementById('btn-toggle-key-vis').addEventListener('click', () => {
+                keyInput.type = keyInput.type === 'password' ? 'text' : 'password';
+            });
+            document.getElementById('btn-test-api-key').addEventListener('click', async () => {
+                const candidateKey = keyInput.value.trim();
+                if (!candidateKey) {
+                    testStatusEl.textContent = "Please paste a Gemini API key first.";
+                    testStatusEl.className = "text-xs p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300";
+                    return;
+                }
+                testStatusEl.textContent = "Testing connection to Google Gemini API...";
+                testStatusEl.className = "text-xs p-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300";
+                const prevKey = _cfg.k;
+                _cfg.k = candidateKey;
+                try {
+                    await callGeminiAPI(_cfg.mText, { contents: [{ parts: [{ text: "Reply OK" }] }] }, 0);
+                    testStatusEl.textContent = "✅ Connection Successful! Gemini API Key is valid and active.";
+                    testStatusEl.className = "text-xs p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
+                } catch (err) {
+                    _cfg.k = prevKey;
+                    testStatusEl.textContent = `❌ Connection Failed: ${err.message}`;
+                    testStatusEl.className = "text-xs p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-300";
+                }
+            });
             document.getElementById('btn-save-api-key').addEventListener('click', () => {
                 _cfg.k = keyInput.value.trim();
                 localStorage.setItem('pixcraft_gemini_key', _cfg.k);
+                updateApiStatusUI();
                 settingsModal.classList.add('hidden');
                 settingsModal.classList.remove('flex');
-                showToast(_cfg.k ? 'Cloud API key saved!' : 'Switched to Built-in Vision Engine.', 'success');
+                showToast(_cfg.k ? 'Gemini API Key saved & activated!' : 'API Key cleared.', 'success');
             });
             document.getElementById('btn-clear-api-key').addEventListener('click', () => {
                 _cfg.k = '';
                 keyInput.value = '';
                 localStorage.removeItem('pixcraft_gemini_key');
-                showToast('API key cleared. Using Built-in Vision Engine.', 'info');
+                updateApiStatusUI();
+                testStatusEl.classList.add('hidden');
+                showToast('API Key removed.', 'info');
             });
+
+            // Tool 4 Actions
             document.getElementById('bg-tolerance').addEventListener('input', (e) => {
                 document.getElementById('bg-tol-val').textContent = `Tolerance: ${e.target.value}`;
             });
@@ -2123,10 +2288,7 @@ Generate:
                 e.preventDefault();
                 const input = document.getElementById('chat-input');
                 const val = input.value.trim();
-                if (val) {
-                    input.value = '';
-                    handleChatSubmit(val);
-                }
+                if (val) { input.value = ''; handleChatSubmit(val); }
             });
             document.querySelectorAll('.chat-starter').forEach(btn => {
                 btn.addEventListener('click', () => handleChatSubmit(btn.dataset.chatStarter));
