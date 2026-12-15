@@ -1830,96 +1830,6 @@ Generate 5-STAR commercial microstock metadata:
             lucide.createIcons();
         }
 
-        function renderProceduralArtwork(promptText, style, aspect) {
-            const dims = { '1:1': [900, 900], '16:9': [1024, 576], '9:16': [576, 1024], '4:3': [960, 720] };
-            const [w, h] = dims[aspect] || [900, 900];
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-
-            let seed = 0;
-            for (let i = 0; i < promptText.length; i++) seed = (seed * 31 + promptText.charCodeAt(i)) >>> 0;
-            const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-
-            const palettes = {
-                'Photorealistic Studio': ['#090d16', '#1e293b', '#38bdf8', '#f472b6'],
-                '3D Isometric Render': ['#1e1b4b', '#4338ca', '#22d3ee', '#c084fc'],
-                'Clean Vector Illustration': ['#064e3b', '#059669', '#34d399', '#fde047'],
-                'Cyberpunk Neon Sci-Fi': ['#090d16', '#701a75', '#06b6d4', '#f43f5e'],
-                'Minimalist Brand Logo': ['#111827', '#1f2937', '#6366f1', '#22d3ee'],
-                'Modern Anime Art': ['#172554', '#3b82f6', '#f472b6', '#fef08a']
-            };
-            const pal = palettes[style] || palettes['Photorealistic Studio'];
-
-            // Rich multi-stop background
-            const bg = ctx.createLinearGradient(0, 0, w, h);
-            bg.addColorStop(0, pal[0]);
-            bg.addColorStop(0.55, pal[1]);
-            bg.addColorStop(1, pal[0]);
-            ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, w, h);
-
-            // Subtle architectural grid lines
-            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-            ctx.lineWidth = 1;
-            const step = Math.max(36, Math.round(Math.min(w, h) / 14));
-            for (let x = 0; x <= w; x += step) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-            }
-            for (let y = 0; y <= h; y += step) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-            }
-
-            // Layered glowing studio light orbs
-            for (let i = 0; i < 16; i++) {
-                const cx = rand() * w, cy = rand() * h, r = (0.06 + rand() * 0.24) * Math.min(w, h);
-                const col = rand() > 0.5 ? pal[2] : pal[3];
-                const grad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.04, cx, cy, r);
-                grad.addColorStop(0, col + 'd0');
-                grad.addColorStop(0.55, col + '40');
-                grad.addColorStop(1, col + '00');
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Crisp geometric hero composition
-            const fx = w / 2, fy = h / 2, fr = Math.min(w, h) * 0.22;
-            ctx.save();
-            ctx.shadowColor = pal[2];
-            ctx.shadowBlur = 45;
-            const heroGrad = ctx.createLinearGradient(fx - fr, fy - fr, fx + fr, fy + fr);
-            heroGrad.addColorStop(0, '#ffffff');
-            heroGrad.addColorStop(0.5, pal[2]);
-            heroGrad.addColorStop(1, pal[3]);
-            ctx.fillStyle = heroGrad;
-
-            if (style.includes('3D')) {
-                ctx.beginPath();
-                for (let k = 0; k < 6; k++) {
-                    const ang = (Math.PI / 3) * k - Math.PI / 6;
-                    const px = fx + fr * Math.cos(ang);
-                    const py = fy + fr * Math.sin(ang);
-                    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-                }
-                ctx.closePath();
-                ctx.fill();
-            } else if (style.includes('Vector') || style.includes('Logo')) {
-                ctx.beginPath();
-                ctx.roundRect(fx - fr * 0.9, fy - fr * 0.9, fr * 1.8, fr * 1.8, fr * 0.35);
-                ctx.fill();
-            } else {
-                ctx.beginPath();
-                ctx.arc(fx, fy, fr * 0.85, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
-
-            return canvas.toDataURL('image/png');
-        }
-
         const t2iHistory = [];
         function addToT2IHistory(item) {
             t2iHistory.unshift(item);
@@ -1958,6 +1868,12 @@ Generate 5-STAR commercial microstock metadata:
                 return;
             }
 
+            if (!_cfg.k || _cfg.k.trim().length < 10) {
+                showToast('Please add your Gemini API Key in API Settings first!', 'error');
+                document.getElementById('btn-open-settings')?.click();
+                return;
+            }
+
             const btn = document.getElementById('btn-generate-t2i');
             const loadingStatus = document.getElementById('t2i-loading-status');
             const modelIndicator = document.getElementById('t2i-model-indicator');
@@ -1967,18 +1883,19 @@ Generate 5-STAR commercial microstock metadata:
             document.getElementById('t2i-result-wrapper').classList.add('hidden');
             document.getElementById('t2i-actions').classList.add('hidden');
             document.getElementById('t2i-loading').classList.remove('hidden');
-            if (loadingStatus) loadingStatus.textContent = 'Connecting Gemini Image models...';
+            if (loadingStatus) loadingStatus.textContent = 'Generating real photo via Nano Banana (gemini-3.1-flash-image)...';
 
-            const fullPrompt = `${promptText}, style: ${selectedStyle}, 5-star award winning commercial stock photography, ultra crisp details, studio lighting, clean composition, no text, no watermarks`;
+            const fullPrompt = `${promptText}. Style: ${selectedStyle}. Photorealistic commercial studio image matching the prompt subject accurately, natural lighting, sharp focus, no watermarks.`;
             let imageUrl = null;
             let usedImageModel = null;
+            let failureReason = '';
 
-            // 1. Try Gemini 3.1 Flash Image & Flash Lite Image with auto-failover
+            // 1. Call Nano Banana (gemini-3.1-flash-image) and Gemini 3.1 Flash Lite Image
             try {
                 const payload = {
                     contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
                     generationConfig: {
-                        responseModalities: ['IMAGE'],
+                        responseModalities: ['TEXT', 'IMAGE'],
                         imageConfig: { aspectRatio: selectedAspect }
                     }
                 };
@@ -1986,21 +1903,26 @@ Generate 5-STAR commercial microstock metadata:
                     _cfg.imageModels,
                     payload,
                     (tryingModel) => {
-                        if (loadingStatus) loadingStatus.textContent = `Trying model: ${tryingModel}...`;
+                        if (loadingStatus) loadingStatus.textContent = `Rendering with ${tryingModel}...`;
                         if (modelIndicator) modelIndicator.textContent = tryingModel;
                     }
                 );
-                const part = res?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-                if (part?.inlineData?.data) {
-                    imageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+                const parts = res?.candidates?.[0]?.content?.parts || [];
+                const imgPart = parts.find(p => p.inlineData && p.inlineData.data);
+                if (imgPart) {
+                    imageUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
                     usedImageModel = usedModel;
+                } else {
+                    failureReason = 'Model did not return image inlineData.';
                 }
-            } catch (_) {}
+            } catch (err) {
+                failureReason = err?.message || 'Nano Banana request failed.';
+            }
 
-            // 2. Auto-failover to Imagen 3 if Gemini image models are busy
-            if (!imageUrl && _cfg.k.trim()) {
+            // 2. Fallback to Imagen 3 endpoint if available on the API key
+            if (!imageUrl) {
                 try {
-                    if (loadingStatus) loadingStatus.textContent = 'Failover to imagen-3.0-generate-002...';
+                    if (loadingStatus) loadingStatus.textContent = 'Trying imagen-3.0-generate-002...';
                     const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(_cfg.k.trim())}`;
                     const imgRes = await fetch(imagenUrl, {
                         method: 'POST',
@@ -2012,20 +1934,25 @@ Generate 5-STAR commercial microstock metadata:
                     });
                     const imgData = await imgRes.json();
                     const b64 = imgData?.predictions?.[0]?.bytesBase64Encoded;
-                    if (b64) {
+                    if (imgRes.ok && b64) {
                         imageUrl = `data:image/png;base64,${b64}`;
                         usedImageModel = 'imagen-3.0-generate-002';
+                    } else if (!failureReason && imgData?.error?.message) {
+                        failureReason = imgData.error.message;
                     }
-                } catch (_) {}
+                } catch (imgErr) {
+                    if (!failureReason) failureReason = imgErr?.message || 'Image generation failed.';
+                }
             }
 
-            // 3. Guaranteed High-Res Studio Canvas Fallback so generation ALWAYS produces a crisp image
+            // Do not render fake shapes when real image generation fails; show clear error
             if (!imageUrl) {
-                usedImageModel = 'PixCraft HD Studio Engine';
-                imageUrl = renderProceduralArtwork(promptText, selectedStyle, selectedAspect);
-                if (!_cfg.k.trim()) {
-                    showToast('Rendered 5★ HD Studio artwork (Add Gemini API key in Settings for live AI renders).', 'info');
-                }
+                document.getElementById('t2i-loading').classList.add('hidden');
+                document.getElementById('t2i-empty-state').classList.remove('hidden');
+                if (modelIndicator) modelIndicator.textContent = 'API Error';
+                btn.disabled = false;
+                showToast(`Image generation failed: ${failureReason}. Check your Gemini API key & billing/quota in API Settings.`, 'error');
+                return;
             }
 
             if (modelIndicator) modelIndicator.textContent = usedImageModel;
@@ -2044,12 +1971,12 @@ Generate 5-STAR commercial microstock metadata:
             document.getElementById('t2i-result-wrapper').classList.remove('hidden');
             document.getElementById('t2i-actions').classList.remove('hidden');
 
-            // Automatically generate and populate Stock SEO Metadata & Image Details right away
-            const autoFilename = `nano_banana_${Date.now()}.jpg`;
+            // Analyze the ACTUAL generated image so SEO Metadata & Image Details match the real generated photo
+            const autoFilename = `pixcraft_${Date.now()}.jpg`;
             const kwCount = parseInt(document.getElementById('meta-kw-count')?.value || '45', 10);
             const autoMeta = await analyzeAssetMetadataWithGemini(
                 imageUrl,
-                `${promptText.slice(0, 40)}_${autoFilename}`,
+                autoFilename,
                 selectedPlatform,
                 selectedStyle,
                 kwCount
@@ -2064,7 +1991,7 @@ Generate 5-STAR commercial microstock metadata:
             }
 
             btn.disabled = false;
-            showToast(`★★★★★ Nano Banana Image + Auto-SEO Metadata ready!`, 'success');
+            showToast(`★★★★★ Real image generated via ${usedImageModel} + SEO synced!`, 'success');
         }
 
         // ==========================================
