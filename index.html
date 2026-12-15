@@ -687,9 +687,9 @@
                         <div class="p-3 rounded-xl bg-[#0b101d] border border-amber-500/25 flex items-center justify-between">
                             <div>
                                 <p class="text-xs font-semibold text-amber-300">★★★★★ 5-Star Commercial Mode</p>
-                                <p class="text-[11px] text-gray-400">Auto-failover across Gemini Image models</p>
+                                <p class="text-[11px] text-gray-400">Powered by Nano Banana (gemini-3.1-flash-image) + Auto-SEO</p>
                             </div>
-                            <span id="t2i-model-indicator" class="text-[10px] font-mono px-2 py-1 rounded bg-white/5 text-cyan-300">Auto</span>
+                            <span id="t2i-model-indicator" class="text-[10px] font-mono px-2 py-1 rounded bg-white/5 text-cyan-300">Nano Banana</span>
                         </div>
 
                         <button id="btn-generate-t2i" class="w-full py-3.5 px-4 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg">
@@ -734,6 +734,14 @@
                             <div id="t2i-result-wrapper" class="hidden w-full flex flex-col items-center justify-center gap-2">
                                 <img id="t2i-result-img" src="" alt="Generated Artwork" class="max-h-[380px] max-w-full rounded-xl object-contain shadow-2xl">
                                 <p id="t2i-caption" class="text-[11px] text-gray-400 text-center max-w-lg truncate"></p>
+                                <div id="t2i-auto-seo-summary" class="hidden w-full max-w-xl mt-2 p-3 rounded-xl bg-[#090d16]/90 border border-emerald-500/25 text-left space-y-1">
+                                    <div class="flex items-center justify-between text-[11px]">
+                                        <span class="font-semibold text-emerald-300">✅ Auto-Filled Stock SEO & Image Details</span>
+                                        <button type="button" id="btn-jump-to-seo-details" class="text-cyan-400 hover:underline font-semibold">Open SEO & Details →</button>
+                                    </div>
+                                    <p id="t2i-auto-title-preview" class="text-xs text-white font-medium truncate"></p>
+                                    <p id="t2i-auto-kw-preview" class="text-[11px] text-gray-400 truncate"></p>
+                                </div>
                             </div>
                         </div>
 
@@ -910,8 +918,9 @@
                 _d("Z2VtaW5pLTIuNS1mbGFzaA=="),         // gemini-2.5-flash
                 _d("Z2VtaW5pLTIuMC1mbGFzaA==")          // gemini-2.0-flash
             ],
+            // Nano Banana (gemini-3.1-flash-image) prioritized first for image generation
             imageModels: [
-                _d("Z2VtaW5pLTMuMS1mbGFzaC1pbWFnZQ=="),      // gemini-3.1-flash-image
+                _d("Z2VtaW5pLTMuMS1mbGFzaC1pbWFnZQ=="),      // gemini-3.1-flash-image (Nano Banana)
                 _d("Z2VtaW5pLTMuMS1mbGFzaC1saXRlLWltYWdl")  // gemini-3.1-flash-lite-image
             ],
             author: _d("RGV2ZWxvcGVkIGJ5IE5veW9uIElzbGFtIFR1aGlu")
@@ -1382,42 +1391,70 @@ Generate 5-STAR commercial microstock metadata:
             showToast(`Loaded: ${filename}`, 'info');
         }
 
-        function setupDropzone(dropzoneId, inputId, clearBtnId, target) {
-            const dropzone = document.getElementById(dropzoneId);
-            const fileInput = document.getElementById(inputId);
-            const clearBtn = document.getElementById(clearBtnId);
-            if (!dropzone || !fileInput || !clearBtn) return;
+        function populateMetadataPanel(data, dataUrl, filename) {
+            imageState.meta = { dataUrl, filename };
+            currentUploadedFileName = filename;
 
-            dropzone.addEventListener('click', (e) => {
-                if (e.target.closest(`#${clearBtnId}`)) return;
-                fileInput.click();
-            });
-            dropzone.addEventListener('dragover', (e) => {
+            document.getElementById('meta-upload-placeholder').classList.add('hidden');
+            document.getElementById('meta-preview-container').classList.remove('hidden');
+            document.getElementById('meta-preview-img').src = dataUrl;
+
+            document.getElementById('meta-out-title').value = data.title || '';
+            document.getElementById('meta-out-desc').value = data.description || '';
+            document.getElementById('meta-out-category').textContent = data.category || 'Graphic Resources';
+            document.getElementById('meta-seo-score').textContent = `★★★★★ 5.0 • ${data.engine}`;
+            updateTitleCount();
+
+            const badge5 = document.getElementById('meta-5star-badge');
+            badge5.classList.remove('hidden');
+            badge5.classList.add('inline-flex');
+
+            currentKeywords = [...new Set((data.keywords || []).map(k => k.toLowerCase().trim()).filter(Boolean))];
+            renderKeywordPills();
+
+            document.getElementById('meta-empty-state').classList.add('hidden');
+            document.getElementById('meta-loading').classList.add('hidden');
+            document.getElementById('meta-results').classList.remove('hidden');
+            document.getElementById('btn-download-csv').disabled = false;
+            document.getElementById('btn-download-embedded-img').disabled = false;
+        }
+
+        function setupDropzone(zoneId, inputId, clearBtnId, target) {
+            const zone = document.getElementById(zoneId);
+            const input = document.getElementById(inputId);
+            const clearBtn = document.getElementById(clearBtnId);
+
+            if (!zone || !input) return;
+
+            zone.addEventListener('click', () => input.click());
+            zone.addEventListener('dragover', (e) => {
                 e.preventDefault();
-                dropzone.classList.add('border-cyan-400', 'bg-cyan-500/10');
+                zone.classList.add('border-cyan-400');
             });
-            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/10'));
-            dropzone.addEventListener('drop', (e) => {
+            zone.addEventListener('dragleave', () => zone.classList.remove('border-cyan-400'));
+            zone.addEventListener('drop', (e) => {
                 e.preventDefault();
-                dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
-                const file = e.dataTransfer.files?.[0];
-                if (file && file.type.startsWith('image/')) readFileToTarget(file, target);
+                zone.classList.remove('border-cyan-400');
+                if (e.dataTransfer.files?.length) readFileToTarget(e.dataTransfer.files[0], target);
             });
-            fileInput.addEventListener('change', (e) => {
-                const file = e.target.files?.[0];
-                if (file) readFileToTarget(file, target);
+            input.addEventListener('change', (e) => {
+                if (e.target.files?.length) readFileToTarget(e.target.files[0], target);
+                input.value = '';
             });
-            clearBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                imageState[target] = null;
-                fileInput.value = '';
-                document.getElementById(`${target}-preview-container`).classList.add('hidden');
-                document.getElementById(`${target}-upload-placeholder`).classList.remove('hidden');
-                if (target === 'meta') {
-                    document.getElementById('btn-download-csv').disabled = true;
-                    document.getElementById('btn-download-embedded-img').disabled = true;
-                }
-            });
+            if (clearBtn) {
+                clearBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    imageState[target] = null;
+                    document.getElementById(`${target}-preview-container`).classList.add('hidden');
+                    document.getElementById(`${target}-upload-placeholder`).classList.remove('hidden');
+                    if (target === 'bg') {
+                        loadedBgImageObj = null;
+                        document.getElementById('bg-output-canvas').classList.add('hidden');
+                        document.getElementById('bg-empty-state').classList.remove('hidden');
+                        document.getElementById('btn-download-processed').disabled = true;
+                    }
+                });
+            }
         }
 
         function readFileToTarget(file, target) {
@@ -2006,8 +2043,28 @@ Generate 5-STAR commercial microstock metadata:
             document.getElementById('t2i-loading').classList.add('hidden');
             document.getElementById('t2i-result-wrapper').classList.remove('hidden');
             document.getElementById('t2i-actions').classList.remove('hidden');
+
+            // Automatically generate and populate Stock SEO Metadata & Image Details right away
+            const autoFilename = `nano_banana_${Date.now()}.jpg`;
+            const kwCount = parseInt(document.getElementById('meta-kw-count')?.value || '45', 10);
+            const autoMeta = await analyzeAssetMetadataWithGemini(
+                imageUrl,
+                `${promptText.slice(0, 40)}_${autoFilename}`,
+                selectedPlatform,
+                selectedStyle,
+                kwCount
+            );
+            populateMetadataPanel(autoMeta, imageUrl, autoFilename);
+
+            const summaryBox = document.getElementById('t2i-auto-seo-summary');
+            if (summaryBox) {
+                summaryBox.classList.remove('hidden');
+                document.getElementById('t2i-auto-title-preview').textContent = `Title: ${autoMeta.title}`;
+                document.getElementById('t2i-auto-kw-preview').textContent = `Keywords (${autoMeta.keywords.length}): ${autoMeta.keywords.slice(0, 8).join(', ')}...`;
+            }
+
             btn.disabled = false;
-            showToast(`★★★★★ 5-Star Image ready via ${usedImageModel}!`, 'success');
+            showToast(`★★★★★ Nano Banana Image + Auto-SEO Metadata ready!`, 'success');
         }
 
         // ==========================================
@@ -2378,7 +2435,12 @@ Generate 5-STAR commercial microstock metadata:
             });
             document.getElementById('btn-send-generated-meta').addEventListener('click', () => {
                 if (!window.lastGeneratedImage) return;
-                applyImageToTarget(window.lastGeneratedImage.dataUrl, 'pixcraft_ai_stock.jpg', 'meta');
+                if (!document.getElementById('meta-out-title').value) {
+                    applyImageToTarget(window.lastGeneratedImage.dataUrl, 'nano_banana_stock.jpg', 'meta');
+                }
+                switchTab('metadata');
+            });
+            document.getElementById('btn-jump-to-seo-details')?.addEventListener('click', () => {
                 switchTab('metadata');
             });
 
