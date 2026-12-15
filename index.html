@@ -388,9 +388,12 @@
                         <div class="glass-card rounded-2xl p-5 sm:p-6 h-full flex flex-col justify-between space-y-5">
                             <!-- Header with CSV Export & Embed Image Download -->
                             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-2.5">
                                     <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
                                     <h2 class="font-display font-bold text-base text-white">SEO Metadata & Export</h2>
+                                    <span id="meta-5star-badge" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold shadow-sm">
+                                        ★★★★★ 5-Star SEO
+                                    </span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <button id="btn-download-embedded-img" disabled class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 disabled:opacity-40 disabled:cursor-not-allowed text-indigo-200 border border-indigo-500/40 text-xs font-semibold flex items-center gap-1.5 transition" title="Embeds Title, Description & Keywords directly into JPEG EXIF/XMP tags">
@@ -462,8 +465,8 @@
                                         <span id="meta-out-category" class="text-xs font-semibold text-white mt-0.5 block">Graphic Resources</span>
                                     </div>
                                     <div class="bg-[#0b101d] border border-white/10 rounded-xl p-3">
-                                        <span class="text-[11px] text-gray-400 block">SEO & Commercial Score</span>
-                                        <span id="meta-seo-score" class="text-xs font-semibold text-emerald-400 mt-0.5 block">99/100 • EXIF Ready</span>
+                                        <span class="text-[11px] text-gray-400 block">5-Star Rating & Engine</span>
+                                        <span id="meta-seo-score" class="text-xs font-semibold text-emerald-400 mt-0.5 block">★★★★★ 5.0 • Gemini AI</span>
                                     </div>
                                 </div>
 
@@ -689,37 +692,38 @@
                     <!-- Output Canvas -->
                     <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
-                            <h2 class="font-display font-bold text-base text-white">Generated Artwork</h2>
+                            <div class="flex items-center gap-2.5">
+                                <h2 class="font-display font-bold text-base text-white">Generated Artwork</h2>
+                                <span id="t2i-5star-badge" class="hidden items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold">
+                                    ★★★★★ 5-Star Quality
+                                </span>
+                            </div>
                             <div id="t2i-actions" class="hidden flex items-center gap-2">
                                 <button id="btn-send-generated-meta" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
                                     <i data-lucide="tags" class="w-3.5 h-3.5"></i>
                                     <span>Generate Stock Metadata</span>
                                 </button>
-                                <a id="t2i-download-link" download="pixcraft-ai-studio.png" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+                                <button id="btn-download-t2i-5star" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                    <span>Download PNG</span>
-                                </a>
+                                    <span>Download 5★ HD</span>
+                                </button>
                             </div>
                         </div>
 
-                        <div class="flex-1 flex items-center justify-center py-6 min-h-[340px]">
-                            <div id="t2i-empty-state" class="text-center space-y-3">
-                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 border border-white/10 flex items-center justify-center mx-auto text-cyan-400">
-                                    <i data-lucide="palette" class="w-8 h-8"></i>
-                                </div>
-                                <h3 class="text-sm font-semibold text-gray-300">Gemini Image Studio Ready</h3>
-                                <p class="text-xs text-gray-500 max-w-xs mx-auto">
-                                    Enter a prompt or pick a starter idea, then click Generate to create stunning commercial stock visuals.
-                                </p>
+                        <div class="flex-1 flex items-center justify-center my-4 rounded-2xl bg-[#0b101d]/60 border border-white/10 min-h-[360px] p-4 overflow-hidden">
+                            <div id="t2i-loading" class="hidden w-full max-w-md space-y-3 text-center">
+                                <div class="h-56 w-full rounded-xl shimmer"></div>
+                                <p class="text-xs text-cyan-300 animate-pulse">Rendering 5-Star AI artwork...</p>
                             </div>
 
-                            <div id="t2i-loading" class="hidden text-center space-y-4">
-                                <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-cyan-400 rounded-full animate-spin mx-auto"></div>
-                                <p class="text-sm font-medium text-cyan-300 animate-pulse">Generating high-resolution artwork via Gemini API...</p>
+                            <div id="t2i-empty-state" class="text-center space-y-2 p-6">
+                                <i data-lucide="sparkles" class="w-8 h-8 text-pink-400 mx-auto"></i>
+                                <p class="text-sm font-semibold text-gray-200">No Artwork Generated Yet</p>
+                                <p class="text-xs text-gray-400 max-w-xs mx-auto">Enter a prompt, pick a style and aspect ratio, then click Generate High-Res Image.</p>
                             </div>
 
-                            <div id="t2i-result-wrapper" class="hidden w-full flex justify-center">
-                                <img id="t2i-result-img" src="" alt="Generated AI Art" class="max-h-[420px] w-auto rounded-2xl shadow-2xl border border-white/10 object-contain">
+                            <div id="t2i-result-wrapper" class="hidden w-full flex items-center justify-center">
+                                <img id="t2i-result-img" src="" alt="Generated Artwork" class="max-h-[400px] max-w-full rounded-xl object-contain shadow-2xl">
                             </div>
                         </div>
                     </div>
@@ -727,27 +731,29 @@
             </section>
 
             <!-- ========================================== -->
-            <!-- TOOL 4: BG REMOVER & HD UPSCALER           -->
+            <!-- TOOL 4: BG REMOVER & HD UPSCALER          -->
             <!-- ========================================== -->
             <section id="view-bgremover" class="tool-view hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
                         <div class="flex items-center justify-between">
-                            <label class="text-sm font-semibold text-white">1. Upload Image to Process</label>
-                            <span class="text-xs text-amber-400 font-medium">Instant Client Engine</span>
+                            <label class="text-sm font-semibold text-white">1. Source Image</label>
+                            <span class="text-xs text-gray-400">Alpha Cutout & 2x HD</span>
                         </div>
 
                         <div id="bg-dropzone" class="border-2 border-dashed border-gray-700 hover:border-amber-400 rounded-2xl p-6 text-center cursor-pointer transition bg-[#0b101d]/60">
                             <input type="file" id="bg-file-input" accept="image/*" class="hidden">
+
                             <div id="bg-upload-placeholder" class="py-6 space-y-3">
                                 <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto">
-                                    <i data-lucide="layers" class="w-6 h-6 text-amber-400"></i>
+                                    <i data-lucide="eraser" class="w-6 h-6 text-amber-400"></i>
                                 </div>
-                                <p class="text-sm font-medium text-gray-200">Click or drop image here</p>
-                                <p class="text-xs text-gray-500">Works great for logos, product shots & illustrations</p>
+                                <p class="text-sm font-medium text-gray-200">Click or drop image to remove BG or upscale</p>
+                                <p class="text-xs text-gray-500">Works with studio cutouts, logos & graphics</p>
                             </div>
+
                             <div id="bg-preview-container" class="hidden relative">
-                                <img id="bg-source-img" src="" alt="Source" class="max-h-48 mx-auto rounded-xl object-contain">
+                                <img id="bg-source-img" src="" alt="Source Preview" class="max-h-48 mx-auto rounded-xl object-contain">
                                 <button type="button" id="btn-clear-bg" class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/80 text-gray-300 hover:text-white border border-white/10">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
@@ -875,14 +881,21 @@
     <script>
     (() => {
         // ==========================================
-        // CONFIGURATION & ANTI-INSPECT PROTECTION
+        // MULTI-MODEL GEMINI ENGINE & ANTI-INSPECT
         // ==========================================
         const _d = (s) => atob(s);
         const _cfg = {
             k: localStorage.getItem('pixcraft_gemini_key') || "",
-            mText: _d("Z2VtaW5pLTMtZmxhc2gtcHJldmlldw=="), // gemini-3-flash-preview
-            mImage: _d("Z2VtaW5pLTMuMS1mbGFzaC1pbWFnZQ=="), // gemini-3.1-flash-image
-            author: _d("RGV2ZWxvcGVkIGJ5IE5veW9uIElzbGFtIFR1aGlu") // Developed by Noyon Islam Tuhin
+            textModels: [
+                _d("Z2VtaW5pLTMtZmxhc2gtcHJldmlldw=="), // gemini-3-flash-preview
+                _d("Z2VtaW5pLTIuNS1mbGFzaA=="),         // gemini-2.5-flash
+                _d("Z2VtaW5pLTIuMC1mbGFzaA==")          // gemini-2.0-flash
+            ],
+            imageModels: [
+                _d("Z2VtaW5pLTMuMS1mbGFzaC1pbWFnZQ=="),      // gemini-3.1-flash-image
+                _d("Z2VtaW5pLTMuMS1mbGFzaC1saXRlLWltYWdl")  // gemini-3.1-flash-lite-image
+            ],
+            author: _d("RGV2ZWxvcGVkIGJ5IE5veW9uIElzbGFtIFR1aGlu")
         };
 
         function updateApiStatusUI() {
@@ -890,7 +903,7 @@
             const badge = document.getElementById('sidebar-api-badge');
             const dot = document.getElementById('header-api-dot');
             if (hasKey) {
-                badge.textContent = "Connected";
+                badge.textContent = "Multi-Model Active";
                 badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300";
                 dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
             } else {
@@ -960,53 +973,46 @@
         window.addEventListener('resize', checkDevToolsGuard);
 
         // ==========================================
-        // APPLICATION STATE
+        // GEMINI API CLIENT WITH AUTO-MODEL FAILOVER
         // ==========================================
-        let selectedPlatform = "Adobe Stock";
-        let selectedStyle = "Photorealistic Studio";
-        let selectedAspect = "1:1";
-        let currentKeywords = [];
-        let currentUploadedFileName = "pixcraft_stock_asset.jpg";
-        let batchItems = [];
-
-        const imageState = {
-            meta: null,
-            p2i: null,
-            bg: null
-        };
-
-        // ==========================================
-        // GEMINI API CLIENT WITH EXPONENTIAL BACKOFF
-        // ==========================================
-        async function callGeminiAPI(model, payload, retries = 2) {
+        async function callGeminiWithFailover(modelList, payload) {
             const apiKey = _cfg.k.trim();
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            if (!apiKey) throw new Error("API Key not configured");
 
-            for (let attempt = 0; attempt <= retries; attempt++) {
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (response.status === 429 && attempt < retries) {
-                        await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
-                        continue;
+            let lastError = null;
+            for (const model of modelList) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    try {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 22000);
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload),
+                            signal: controller.signal
+                        });
+                        clearTimeout(timer);
+
+                        const data = await response.json();
+                        if (!response.ok) {
+                            lastError = new Error(data?.error?.message || `HTTP ${response.status}`);
+                            // If rate limited (429), overloaded (503), or model unsupported (404/400), switch to next model immediately
+                            if ([429, 503, 500, 404, 400].includes(response.status)) break;
+                            continue;
+                        }
+                        return { data, usedModel: model };
+                    } catch (err) {
+                        lastError = err;
+                        if (attempt === 0) await new Promise(r => setTimeout(r, 400));
                     }
-                    const data = await response.json();
-                    if (!response.ok) {
-                        throw new Error(data?.error?.message || `API Error (${response.status})`);
-                    }
-                    return data;
-                } catch (err) {
-                    if (attempt === retries) throw err;
-                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
                 }
             }
+            throw lastError || new Error("All Gemini models are currently busy.");
         }
 
         // ==========================================
-        // EXIF / XMP SEO METADATA EMBEDDING ENGINE
+        // 5-STAR EXIF / XMP SEO METADATA EMBEDDER
         // ==========================================
         function strToUTF16LEBytes(str) {
             const bytes = [];
@@ -1030,33 +1036,33 @@
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
                     ctx.drawImage(img, 0, 0);
 
-                    let jpegDataUrl = canvas.toDataURL('image/jpeg', 0.96);
+                    let jpegDataUrl = canvas.toDataURL('image/jpeg', 0.97);
                     const kwString = keywordsArray.join('; ');
 
                     try {
                         if (typeof piexif !== 'undefined') {
                             const zeroth = {};
-                            // Standard EXIF & Windows XP Tags read by Adobe Stock, Shutterstock & Bridge
                             zeroth[piexif.ImageIFD.ImageDescription] = description;
                             zeroth[piexif.ImageIFD.Artist] = "Noyon Islam Tuhin - PixCraft Studio";
-                            zeroth[piexif.ImageIFD.Copyright] = "Commercial Stock Asset - PixCraft Studio";
+                            zeroth[piexif.ImageIFD.Copyright] = "5-Star Commercial Stock Asset - PixCraft Studio";
+                            // Embed 5-Star Rating (Rating = 5 & RatingPercent = 99)
+                            zeroth[18246] = 5;  // EXIF Rating (1-5 Stars)
+                            zeroth[18249] = 99; // EXIF RatingPercent
                             zeroth[piexif.ImageIFD.XPTitle] = strToUTF16LEBytes(title);
                             zeroth[piexif.ImageIFD.XPSubject] = strToUTF16LEBytes(description);
                             zeroth[piexif.ImageIFD.XPKeywords] = strToUTF16LEBytes(kwString);
-                            zeroth[piexif.ImageIFD.XPComment] = strToUTF16LEBytes(title);
+                            zeroth[piexif.ImageIFD.XPComment] = strToUTF16LEBytes(`★★★★★ 5-Star Rated | ${title}`);
 
                             const exifObj = { "0th": zeroth, "Exif": {}, "GPS": {} };
                             const exifBytes = piexif.dump(exifObj);
                             jpegDataUrl = piexif.insert(exifBytes, jpegDataUrl);
                         }
-                    } catch (_) {
-                        // Proceed with clean JPEG if EXIF insertion encounters special characters
-                    }
+                    } catch (_) {}
 
                     const baseName = filename.replace(/\.[^/.]+$/, "");
                     const a = document.createElement('a');
                     a.href = jpegDataUrl;
-                    a.download = `${baseName}_SEO_Metadata.jpg`;
+                    a.download = `${baseName}_5Star_SEO.jpg`;
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
@@ -1172,12 +1178,20 @@
         // ==========================================
         // CORE AI ANALYSIS HELPER (SINGLE & BATCH)
         // ==========================================
+        const imageState = { meta: null, p2i: null, bg: null };
+        let selectedPlatform = "Adobe Stock";
+        let currentKeywords = [];
+        let currentUploadedFileName = "stock_asset.jpg";
+        let batchItems = [];
+        let selectedStyle = "Photorealistic Studio";
+        let selectedAspect = "1:1";
+
         async function analyzeAssetMetadataWithGemini(dataUrl, filename, platform, assetType, kwCount) {
             try {
                 const optImg = await prepareOptimizedImage(dataUrl);
                 const systemInstruction = `You are a world-class Microstock SEO Strategist specializing in ${platform}.
-Follow strict commercial microstock approval guidelines:
-- Title: Descriptive, commercially searchable, strictly 50–68 characters, NO subjective spam words ("best", "4k", "high quality", "amazing"), NO trademarked brand names.
+Generate 5-STAR commercial microstock metadata:
+- Title: Descriptive, commercially searchable, strictly 52–68 characters, NO subjective spam words ("best", "4k", "high quality", "amazing"), NO trademarked brand names.
 - Description: Clear 1-2 sentence commercial summary describing subject, mood, lighting, and copy space.
 - Keywords: Exactly ${kwCount} highly relevant single-word or two-word commercial search terms ordered from highest buyer intent to general concepts.`;
 
@@ -1186,7 +1200,7 @@ Follow strict commercial microstock approval guidelines:
                     contents: [{
                         role: "user",
                         parts: [
-                            { text: `Analyze this ${assetType} asset (original filename: "${filename}") and generate optimal ${platform} SEO metadata.` },
+                            { text: `Analyze this ${assetType} asset (filename: "${filename}") and generate optimal 5-star ${platform} SEO metadata.` },
                             { inlineData: { mimeType: optImg.mimeType, data: optImg.base64 } }
                         ]
                     }],
@@ -1205,21 +1219,19 @@ Follow strict commercial microstock approval guidelines:
                     }
                 };
 
-                const result = await callGeminiAPI(_cfg.mText, payload);
+                const { data: result, usedModel } = await callGeminiWithFailover(_cfg.textModels, payload);
                 const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (jsonText) {
                     const parsed = JSON.parse(jsonText);
                     if (parsed.title && Array.isArray(parsed.keywords)) {
-                        return { ...parsed, engine: 'Gemini 3 Flash' };
+                        return { ...parsed, engine: usedModel };
                     }
                 }
-            } catch (_) {
-                // Fallback if no API key configured
-            }
+            } catch (_) {}
 
             const vision = await analyzeImagePixels(dataUrl, filename);
             const fb = buildSmartFallbackMetadata(vision, platform, assetType, kwCount);
-            return { ...fb, engine: 'Smart Vision' };
+            return { ...fb, engine: 'Smart Vision Engine' };
         }
 
         // ==========================================
@@ -1354,6 +1366,7 @@ Follow strict commercial microstock approval guidelines:
             const dropzone = document.getElementById(dropzoneId);
             const fileInput = document.getElementById(inputId);
             const clearBtn = document.getElementById(clearBtnId);
+            if (!dropzone || !fileInput || !clearBtn) return;
 
             dropzone.addEventListener('click', (e) => {
                 if (e.target.closest(`#${clearBtnId}`)) return;
@@ -1422,8 +1435,12 @@ Follow strict commercial microstock approval guidelines:
             document.getElementById('meta-out-title').value = data.title || '';
             document.getElementById('meta-out-desc').value = data.description || '';
             document.getElementById('meta-out-category').textContent = data.category || 'Graphic Resources';
-            document.getElementById('meta-seo-score').textContent = `99/100 • ${data.engine}`;
+            document.getElementById('meta-seo-score').textContent = `★★★★★ 5.0 • ${data.engine}`;
             updateTitleCount();
+
+            const badge5 = document.getElementById('meta-5star-badge');
+            badge5.classList.remove('hidden');
+            badge5.classList.add('inline-flex');
 
             currentKeywords = [...new Set((data.keywords || []).map(k => k.toLowerCase().trim()).filter(Boolean))];
             renderKeywordPills();
@@ -1433,7 +1450,7 @@ Follow strict commercial microstock approval guidelines:
             document.getElementById('btn-download-csv').disabled = false;
             document.getElementById('btn-download-embedded-img').disabled = false;
             btn.disabled = false;
-            showToast(`Generated ${currentKeywords.length} SEO keywords (${data.engine})!`, 'success');
+            showToast(`★★★★★ 5-Star SEO ready (${currentKeywords.length} tags via ${data.engine})!`, 'success');
         }
 
         function updateTitleCount() {
@@ -1544,7 +1561,7 @@ Follow strict commercial microstock approval guidelines:
                 card.className = 'bg-[#0b101d] border border-white/10 rounded-2xl p-4 flex flex-col md:flex-row gap-4 items-start';
 
                 const statusBadge = item.status === 'done'
-                    ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Ready (${item.keywords.length} tags)</span>`
+                    ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 font-semibold">★★★★★ 5-Star (${item.keywords.length} tags)</span>`
                     : item.status === 'processing'
                     ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 animate-pulse font-semibold">Analyzing AI...</span>`
                     : `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white/10 text-gray-400">Queued</span>`;
@@ -1612,28 +1629,35 @@ Follow strict commercial microstock approval guidelines:
             const btn = document.getElementById('btn-batch-process-all');
             btn.disabled = true;
 
-            for (const item of batchItems) {
-                if (item.status === 'done') continue;
-                item.status = 'processing';
-                renderBatchList();
+            const pending = batchItems.filter(i => i.status !== 'done');
+            const concurrency = 3; // Fast parallel batch processing
+            let idx = 0;
 
-                const res = await analyzeAssetMetadataWithGemini(
-                    item.dataUrl,
-                    item.filename,
-                    selectedPlatform,
-                    "Commercial Stock Asset",
-                    40
-                );
-                item.title = res.title;
-                item.description = res.description;
-                item.category = res.category;
-                item.keywords = res.keywords;
-                item.status = 'done';
-                renderBatchList();
+            async function worker() {
+                while (idx < pending.length) {
+                    const item = pending[idx++];
+                    item.status = 'processing';
+                    renderBatchList();
+
+                    const res = await analyzeAssetMetadataWithGemini(
+                        item.dataUrl,
+                        item.filename,
+                        selectedPlatform,
+                        "Commercial Stock Asset",
+                        40
+                    );
+                    item.title = res.title;
+                    item.description = res.description;
+                    item.category = res.category;
+                    item.keywords = res.keywords;
+                    item.status = 'done';
+                    renderBatchList();
+                }
             }
 
+            await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, () => worker()));
             btn.disabled = false;
-            showToast(`Batch complete! Processed ${batchItems.length} assets.`, 'success');
+            showToast(`★★★★★ Batch complete! Processed ${batchItems.length} 5-Star assets.`, 'success');
         }
 
         // ==========================================
@@ -1654,9 +1678,10 @@ Follow strict commercial microstock approval guidelines:
             document.getElementById('p2i-loading').classList.remove('hidden');
 
             let data = null;
+            let activeEngine = 'Smart Vision';
             try {
                 const optImg = await prepareOptimizedImage(imageState.p2i.dataUrl);
-                const prompt = `Reverse-engineer this image into an ultra-detailed, professional AI image generation prompt formatted specifically for: ${targetModel}. Include subject details, materials, camera angle, lens focal length, lighting setup, and color palette. Also provide a concise lighting/camera breakdown and a clean negative prompt.`;
+                const prompt = `Reverse-engineer this image into an ultra-detailed, professional 5-star AI image generation prompt formatted specifically for: ${targetModel}. Include subject details, materials, camera angle, lens focal length, lighting setup, and color palette. Also provide a concise lighting/camera breakdown and a clean negative prompt.`;
 
                 const payload = {
                     contents: [{
@@ -1680,9 +1705,12 @@ Follow strict commercial microstock approval guidelines:
                     }
                 };
 
-                const result = await callGeminiAPI(_cfg.mText, payload);
+                const { data: result, usedModel } = await callGeminiWithFailover(_cfg.textModels, payload);
                 const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (jsonText) data = JSON.parse(jsonText);
+                if (jsonText) {
+                    data = JSON.parse(jsonText);
+                    activeEngine = usedModel;
+                }
             } catch (_) {}
 
             if (!data || !data.masterPrompt) {
@@ -1697,18 +1725,18 @@ Follow strict commercial microstock approval guidelines:
             }
 
             document.getElementById('p2i-out-main').value = data.masterPrompt || '';
-            document.getElementById('p2i-out-breakdown').textContent = data.lightingBreakdown || '';
+            document.getElementById('p2i-out-breakdown').textContent = `${data.lightingBreakdown || ''} • Engine: ${activeEngine}`;
             document.getElementById('p2i-out-neg').value = data.negativePrompt || '';
 
             document.getElementById('p2i-loading').classList.add('hidden');
             document.getElementById('p2i-results').classList.remove('hidden');
             document.getElementById('btn-send-to-studio').classList.remove('hidden');
             btn.disabled = false;
-            showToast('Prompt extracted successfully!', 'success');
+            showToast(`Prompt extracted via ${activeEngine}!`, 'success');
         }
 
         // ==========================================
-        // TOOL 3: AI IMAGE STUDIO (GEMINI 3.1 FLASH IMAGE)
+        // TOOL 3: AI IMAGE STUDIO (MULTI-MODEL GEMINI)
         // ==========================================
         async function enhancePromptWithAI() {
             const rawPrompt = document.getElementById('t2i-prompt').value.trim();
@@ -1726,11 +1754,11 @@ Follow strict commercial microstock approval guidelines:
                 const payload = {
                     contents: [{
                         parts: [{
-                            text: `You are an expert commercial stock art director. Rewrite this short idea into a rich, vivid, high-converting image generation prompt in ${selectedStyle} style. Specify lighting, lens, materials, composition, and mood under 65 words. No text or watermarks. Idea: "${rawPrompt}"`
+                            text: `You are an expert commercial stock art director. Rewrite this short idea into a rich, vivid, 5-star high-converting image generation prompt in ${selectedStyle} style. Specify lighting, lens, materials, composition, and mood under 65 words. No text or watermarks. Idea: "${rawPrompt}"`
                         }]
                     }]
                 };
-                const res = await callGeminiAPI(_cfg.mText, payload);
+                const { data: res } = await callGeminiWithFailover(_cfg.textModels, payload);
                 enhanced = res?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
             } catch (_) {}
 
@@ -1739,7 +1767,7 @@ Follow strict commercial microstock approval guidelines:
             }
 
             document.getElementById('t2i-prompt').value = enhanced;
-            showToast('Prompt enhanced for commercial quality!', 'success');
+            showToast('Prompt enhanced for 5-Star commercial quality!', 'success');
             btn.disabled = false;
             btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Magic Enhance`;
             lucide.createIcons();
@@ -1814,10 +1842,11 @@ Follow strict commercial microstock approval guidelines:
             document.getElementById('t2i-actions').classList.add('hidden');
             document.getElementById('t2i-loading').classList.remove('hidden');
 
-            const fullPrompt = `${promptText}, style: ${selectedStyle}, ultra high quality commercial stock photography, sharp focus, clean composition, no text, no watermarks`;
+            const fullPrompt = `${promptText}, style: ${selectedStyle}, 5-star award winning commercial stock photography, ultra crisp details, studio lighting, clean composition, no text, no watermarks`;
             let imageUrl = null;
-            let usedGeminiImage = false;
+            let usedImageModel = null;
 
+            // 1. Try Gemini 3.1 Flash Image & Flash Lite Image with auto-failover
             try {
                 const payload = {
                     contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
@@ -1826,32 +1855,55 @@ Follow strict commercial microstock approval guidelines:
                         imageConfig: { aspectRatio: selectedAspect }
                     }
                 };
-                const res = await callGeminiAPI(_cfg.mImage, payload);
+                const { data: res, usedModel } = await callGeminiWithFailover(_cfg.imageModels, payload);
                 const part = res?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
                 if (part?.inlineData?.data) {
                     imageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
-                    usedGeminiImage = true;
+                    usedImageModel = usedModel;
                 }
-            } catch (err) {
-                if (!_cfg.k) {
-                    showToast('Tip: Add your Gemini API key in Settings for photorealistic AI renders!', 'info');
-                }
+            } catch (_) {}
+
+            // 2. Auto-failover to Imagen 3 if Gemini image models are busy
+            if (!imageUrl && _cfg.k.trim()) {
+                try {
+                    const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${_cfg.k.trim()}`;
+                    const imgRes = await fetch(imagenUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            instances: [{ prompt: fullPrompt }],
+                            parameters: { sampleCount: 1, aspectRatio: selectedAspect }
+                        })
+                    });
+                    const imgData = await imgRes.json();
+                    const b64 = imgData?.predictions?.[0]?.bytesBase64Encoded;
+                    if (b64) {
+                        imageUrl = `data:image/png;base64,${b64}`;
+                        usedImageModel = 'imagen-3.0-generate-002';
+                    }
+                } catch (_) {}
             }
 
             if (!imageUrl) {
+                if (!_cfg.k.trim()) {
+                    showToast('Add your Gemini API key in Settings for photorealistic AI renders!', 'info');
+                }
                 imageUrl = renderProceduralArtwork(promptText, selectedStyle, selectedAspect);
             }
 
             const imgEl = document.getElementById('t2i-result-img');
             imgEl.src = imageUrl;
-            document.getElementById('t2i-download-link').href = imageUrl;
-            window.lastGeneratedImage = { dataUrl: imageUrl };
+            window.lastGeneratedImage = { dataUrl: imageUrl, prompt: promptText };
+
+            const t2iBadge5 = document.getElementById('t2i-5star-badge');
+            t2iBadge5.classList.remove('hidden');
+            t2iBadge5.classList.add('inline-flex');
 
             document.getElementById('t2i-loading').classList.add('hidden');
             document.getElementById('t2i-result-wrapper').classList.remove('hidden');
             document.getElementById('t2i-actions').classList.remove('hidden');
             btn.disabled = false;
-            showToast(usedGeminiImage ? 'Rendered with Gemini 3.1 Flash Image!' : 'Generated studio artwork!', 'success');
+            showToast(usedImageModel ? `★★★★★ 5-Star Image rendered via ${usedImageModel}!` : '★★★★★ 5-Star Studio Artwork ready!', 'success');
         }
 
         // ==========================================
@@ -1971,7 +2023,7 @@ Follow strict commercial microstock approval guidelines:
                     },
                     contents: chatHistory
                 };
-                const res = await callGeminiAPI(_cfg.mText, payload);
+                const { data: res } = await callGeminiWithFailover(_cfg.textModels, payload);
                 reply = res?.candidates?.[0]?.content?.parts?.[0]?.text;
             } catch (_) {}
 
@@ -2202,6 +2254,18 @@ Follow strict commercial microstock approval guidelines:
             });
             document.getElementById('btn-enhance-prompt').addEventListener('click', enhancePromptWithAI);
             document.getElementById('btn-generate-t2i').addEventListener('click', generateAIImage);
+            document.getElementById('btn-download-t2i-5star').addEventListener('click', async () => {
+                if (!window.lastGeneratedImage) return;
+                const p = window.lastGeneratedImage.prompt || 'AI Commercial Stock Artwork';
+                await embedMetadataAndDownloadJPEG(
+                    window.lastGeneratedImage.dataUrl,
+                    'pixcraft_5star_studio.jpg',
+                    p.slice(0, 68),
+                    `5-Star AI generated commercial artwork: ${p}`,
+                    ['ai art', 'commercial', 'stock illustration', '5 star', 'digital design', 'modern', 'creative']
+                );
+                showToast('Downloaded 5-Star HD JPEG with embedded EXIF rating!', 'success');
+            });
             document.getElementById('btn-send-generated-meta').addEventListener('click', () => {
                 if (!window.lastGeneratedImage) return;
                 applyImageToTarget(window.lastGeneratedImage.dataUrl, 'pixcraft_ai_stock.jpg', 'meta');
@@ -2235,13 +2299,13 @@ Follow strict commercial microstock approval guidelines:
                     testStatusEl.className = "text-xs p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300";
                     return;
                 }
-                testStatusEl.textContent = "Testing connection to Google Gemini API...";
+                testStatusEl.textContent = "Testing multi-model Gemini API connection...";
                 testStatusEl.className = "text-xs p-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300";
                 const prevKey = _cfg.k;
                 _cfg.k = candidateKey;
                 try {
-                    await callGeminiAPI(_cfg.mText, { contents: [{ parts: [{ text: "Reply OK" }] }] }, 0);
-                    testStatusEl.textContent = "✅ Connection Successful! Gemini API Key is valid and active.";
+                    const { usedModel } = await callGeminiWithFailover(_cfg.textModels, { contents: [{ parts: [{ text: "Reply OK" }] }] });
+                    testStatusEl.textContent = `✅ Connected! Active Model: ${usedModel} (Auto-failover ready)`;
                     testStatusEl.className = "text-xs p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
                 } catch (err) {
                     _cfg.k = prevKey;
