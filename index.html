@@ -683,6 +683,15 @@
                             </div>
                         </div>
 
+                        <!-- Quality & 5-Star Mode -->
+                        <div class="p-3 rounded-xl bg-[#0b101d] border border-amber-500/25 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-amber-300">★★★★★ 5-Star Commercial Mode</p>
+                                <p class="text-[11px] text-gray-400">Auto-failover across Gemini Image models</p>
+                            </div>
+                            <span id="t2i-model-indicator" class="text-[10px] font-mono px-2 py-1 rounded bg-white/5 text-cyan-300">Auto</span>
+                        </div>
+
                         <button id="btn-generate-t2i" class="w-full py-3.5 px-4 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg">
                             <i data-lucide="image" class="w-4 h-4"></i>
                             <span>Generate High-Res Image</span>
@@ -690,7 +699,7 @@
                     </div>
 
                     <!-- Output Canvas -->
-                    <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
                             <div class="flex items-center gap-2.5">
                                 <h2 class="font-display font-bold text-base text-white">Generated Artwork</h2>
@@ -698,7 +707,7 @@
                                     ★★★★★ 5-Star Quality
                                 </span>
                             </div>
-                            <div id="t2i-actions" class="hidden flex items-center gap-2">
+                            <div id="t2i-actions" class="hidden flex flex-wrap items-center gap-2">
                                 <button id="btn-send-generated-meta" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
                                     <i data-lucide="tags" class="w-3.5 h-3.5"></i>
                                     <span>Generate Stock Metadata</span>
@@ -710,10 +719,10 @@
                             </div>
                         </div>
 
-                        <div class="flex-1 flex items-center justify-center my-4 rounded-2xl bg-[#0b101d]/60 border border-white/10 min-h-[360px] p-4 overflow-hidden">
+                        <div class="flex-1 flex items-center justify-center rounded-2xl bg-[#0b101d]/60 border border-white/10 min-h-[340px] p-4 overflow-hidden">
                             <div id="t2i-loading" class="hidden w-full max-w-md space-y-3 text-center">
                                 <div class="h-56 w-full rounded-xl shimmer"></div>
-                                <p class="text-xs text-cyan-300 animate-pulse">Rendering 5-Star AI artwork...</p>
+                                <p id="t2i-loading-status" class="text-xs text-cyan-300 animate-pulse">Rendering 5-Star AI artwork...</p>
                             </div>
 
                             <div id="t2i-empty-state" class="text-center space-y-2 p-6">
@@ -722,9 +731,19 @@
                                 <p class="text-xs text-gray-400 max-w-xs mx-auto">Enter a prompt, pick a style and aspect ratio, then click Generate High-Res Image.</p>
                             </div>
 
-                            <div id="t2i-result-wrapper" class="hidden w-full flex items-center justify-center">
-                                <img id="t2i-result-img" src="" alt="Generated Artwork" class="max-h-[400px] max-w-full rounded-xl object-contain shadow-2xl">
+                            <div id="t2i-result-wrapper" class="hidden w-full flex flex-col items-center justify-center gap-2">
+                                <img id="t2i-result-img" src="" alt="Generated Artwork" class="max-h-[380px] max-w-full rounded-xl object-contain shadow-2xl">
+                                <p id="t2i-caption" class="text-[11px] text-gray-400 text-center max-w-lg truncate"></p>
                             </div>
+                        </div>
+
+                        <!-- Recent Generated History Strip -->
+                        <div id="t2i-history-box" class="hidden pt-2 border-t border-white/10">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-gray-300">Recent 5★ Studio Creations</span>
+                                <button type="button" id="btn-clear-t2i-history" class="text-[11px] text-gray-400 hover:text-rose-300">Clear History</button>
+                            </div>
+                            <div id="t2i-history-grid" class="flex gap-2.5 overflow-x-auto pb-1"></div>
                         </div>
                     </div>
                 </div>
@@ -975,17 +994,18 @@
         // ==========================================
         // GEMINI API CLIENT WITH AUTO-MODEL FAILOVER
         // ==========================================
-        async function callGeminiWithFailover(modelList, payload) {
+        async function callGeminiWithFailover(modelList, payload, onModelTry = null) {
             const apiKey = _cfg.k.trim();
             if (!apiKey) throw new Error("API Key not configured");
 
             let lastError = null;
             for (const model of modelList) {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+                if (typeof onModelTry === 'function') onModelTry(model);
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
                 for (let attempt = 0; attempt < 2; attempt++) {
                     try {
                         const controller = new AbortController();
-                        const timer = setTimeout(() => controller.abort(), 22000);
+                        const timer = setTimeout(() => controller.abort(), 24000);
                         const response = await fetch(url, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -997,14 +1017,14 @@
                         const data = await response.json();
                         if (!response.ok) {
                             lastError = new Error(data?.error?.message || `HTTP ${response.status}`);
-                            // If rate limited (429), overloaded (503), or model unsupported (404/400), switch to next model immediately
+                            // If busy (429/503), server error (500), or unsupported model (400/404), switch immediately to next model
                             if ([429, 503, 500, 404, 400].includes(response.status)) break;
                             continue;
                         }
                         return { data, usedModel: model };
                     } catch (err) {
                         lastError = err;
-                        if (attempt === 0) await new Promise(r => setTimeout(r, 400));
+                        if (attempt === 0) await new Promise(r => setTimeout(r, 350));
                     }
                 }
             }
@@ -1774,8 +1794,8 @@ Generate 5-STAR commercial microstock metadata:
         }
 
         function renderProceduralArtwork(promptText, style, aspect) {
-            const dims = { '1:1': [800, 800], '16:9': [960, 540], '9:16': [540, 960], '4:3': [800, 600] };
-            const [w, h] = dims[aspect] || [800, 800];
+            const dims = { '1:1': [900, 900], '16:9': [1024, 576], '9:16': [576, 1024], '4:3': [960, 720] };
+            const [w, h] = dims[aspect] || [900, 900];
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
@@ -1786,7 +1806,7 @@ Generate 5-STAR commercial microstock metadata:
             const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
             const palettes = {
-                'Photorealistic Studio': ['#0f172a', '#1e293b', '#38bdf8', '#f472b6'],
+                'Photorealistic Studio': ['#090d16', '#1e293b', '#38bdf8', '#f472b6'],
                 '3D Isometric Render': ['#1e1b4b', '#4338ca', '#22d3ee', '#c084fc'],
                 'Clean Vector Illustration': ['#064e3b', '#059669', '#34d399', '#fde047'],
                 'Cyberpunk Neon Sci-Fi': ['#090d16', '#701a75', '#06b6d4', '#f43f5e'],
@@ -1795,18 +1815,32 @@ Generate 5-STAR commercial microstock metadata:
             };
             const pal = palettes[style] || palettes['Photorealistic Studio'];
 
+            // Rich multi-stop background
             const bg = ctx.createLinearGradient(0, 0, w, h);
             bg.addColorStop(0, pal[0]);
-            bg.addColorStop(1, pal[1]);
+            bg.addColorStop(0.55, pal[1]);
+            bg.addColorStop(1, pal[0]);
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, w, h);
 
-            for (let i = 0; i < 14; i++) {
-                const cx = rand() * w, cy = rand() * h, r = (0.08 + rand() * 0.25) * Math.min(w, h);
+            // Subtle architectural grid lines
+            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+            ctx.lineWidth = 1;
+            const step = Math.max(36, Math.round(Math.min(w, h) / 14));
+            for (let x = 0; x <= w; x += step) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y <= h; y += step) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // Layered glowing studio light orbs
+            for (let i = 0; i < 16; i++) {
+                const cx = rand() * w, cy = rand() * h, r = (0.06 + rand() * 0.24) * Math.min(w, h);
                 const col = rand() > 0.5 ? pal[2] : pal[3];
-                const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.05, cx, cy, r);
-                grad.addColorStop(0, col + 'cc');
-                grad.addColorStop(0.6, col + '44');
+                const grad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.04, cx, cy, r);
+                grad.addColorStop(0, col + 'd0');
+                grad.addColorStop(0.55, col + '40');
                 grad.addColorStop(1, col + '00');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
@@ -1814,17 +1848,70 @@ Generate 5-STAR commercial microstock metadata:
                 ctx.fill();
             }
 
-            const fx = w / 2, fy = h / 2, fr = Math.min(w, h) * 0.24;
-            const focalGrad = ctx.createRadialGradient(fx - fr * 0.35, fy - fr * 0.35, fr * 0.08, fx, fy, fr);
-            focalGrad.addColorStop(0, '#ffffffdd');
-            focalGrad.addColorStop(0.45, pal[2] + 'aa');
-            focalGrad.addColorStop(1, pal[3] + '33');
-            ctx.fillStyle = focalGrad;
-            ctx.beginPath();
-            ctx.arc(fx, fy, fr, 0, Math.PI * 2);
-            ctx.fill();
+            // Crisp geometric hero composition
+            const fx = w / 2, fy = h / 2, fr = Math.min(w, h) * 0.22;
+            ctx.save();
+            ctx.shadowColor = pal[2];
+            ctx.shadowBlur = 45;
+            const heroGrad = ctx.createLinearGradient(fx - fr, fy - fr, fx + fr, fy + fr);
+            heroGrad.addColorStop(0, '#ffffff');
+            heroGrad.addColorStop(0.5, pal[2]);
+            heroGrad.addColorStop(1, pal[3]);
+            ctx.fillStyle = heroGrad;
+
+            if (style.includes('3D')) {
+                ctx.beginPath();
+                for (let k = 0; k < 6; k++) {
+                    const ang = (Math.PI / 3) * k - Math.PI / 6;
+                    const px = fx + fr * Math.cos(ang);
+                    const py = fy + fr * Math.sin(ang);
+                    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+            } else if (style.includes('Vector') || style.includes('Logo')) {
+                ctx.beginPath();
+                ctx.roundRect(fx - fr * 0.9, fy - fr * 0.9, fr * 1.8, fr * 1.8, fr * 0.35);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.arc(fx, fy, fr * 0.85, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
 
             return canvas.toDataURL('image/png');
+        }
+
+        const t2iHistory = [];
+        function addToT2IHistory(item) {
+            t2iHistory.unshift(item);
+            if (t2iHistory.length > 8) t2iHistory.pop();
+
+            const box = document.getElementById('t2i-history-box');
+            const grid = document.getElementById('t2i-history-grid');
+            if (!box || !grid) return;
+
+            box.classList.remove('hidden');
+            grid.innerHTML = '';
+            t2iHistory.forEach((entry, index) => {
+                const thumb = document.createElement('button');
+                thumb.type = 'button';
+                thumb.className = `group relative w-20 h-20 rounded-xl overflow-hidden border shrink-0 transition ${index === 0 ? 'border-cyan-400 ring-2 ring-cyan-400/30' : 'border-white/10 hover:border-white/40'}`;
+                thumb.innerHTML = `
+                    <img src="${entry.dataUrl}" alt="History ${index + 1}" class="w-full h-full object-cover">
+                    <span class="absolute bottom-0 inset-x-0 bg-black/80 text-[9px] text-amber-300 font-bold py-0.5 text-center">★★★★★</span>
+                `;
+                thumb.addEventListener('click', () => {
+                    document.getElementById('t2i-result-img').src = entry.dataUrl;
+                    document.getElementById('t2i-caption').textContent = `${entry.prompt} • Model: ${entry.model}`;
+                    window.lastGeneratedImage = { dataUrl: entry.dataUrl, prompt: entry.prompt };
+                    document.getElementById('t2i-empty-state').classList.add('hidden');
+                    document.getElementById('t2i-result-wrapper').classList.remove('hidden');
+                    document.getElementById('t2i-actions').classList.remove('hidden');
+                });
+                grid.appendChild(thumb);
+            });
         }
 
         async function generateAIImage() {
@@ -1835,12 +1922,15 @@ Generate 5-STAR commercial microstock metadata:
             }
 
             const btn = document.getElementById('btn-generate-t2i');
+            const loadingStatus = document.getElementById('t2i-loading-status');
+            const modelIndicator = document.getElementById('t2i-model-indicator');
             btn.disabled = true;
 
             document.getElementById('t2i-empty-state').classList.add('hidden');
             document.getElementById('t2i-result-wrapper').classList.add('hidden');
             document.getElementById('t2i-actions').classList.add('hidden');
             document.getElementById('t2i-loading').classList.remove('hidden');
+            if (loadingStatus) loadingStatus.textContent = 'Connecting Gemini Image models...';
 
             const fullPrompt = `${promptText}, style: ${selectedStyle}, 5-star award winning commercial stock photography, ultra crisp details, studio lighting, clean composition, no text, no watermarks`;
             let imageUrl = null;
@@ -1855,7 +1945,14 @@ Generate 5-STAR commercial microstock metadata:
                         imageConfig: { aspectRatio: selectedAspect }
                     }
                 };
-                const { data: res, usedModel } = await callGeminiWithFailover(_cfg.imageModels, payload);
+                const { data: res, usedModel } = await callGeminiWithFailover(
+                    _cfg.imageModels,
+                    payload,
+                    (tryingModel) => {
+                        if (loadingStatus) loadingStatus.textContent = `Trying model: ${tryingModel}...`;
+                        if (modelIndicator) modelIndicator.textContent = tryingModel;
+                    }
+                );
                 const part = res?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
                 if (part?.inlineData?.data) {
                     imageUrl = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
@@ -1866,7 +1963,8 @@ Generate 5-STAR commercial microstock metadata:
             // 2. Auto-failover to Imagen 3 if Gemini image models are busy
             if (!imageUrl && _cfg.k.trim()) {
                 try {
-                    const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${_cfg.k.trim()}`;
+                    if (loadingStatus) loadingStatus.textContent = 'Failover to imagen-3.0-generate-002...';
+                    const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(_cfg.k.trim())}`;
                     const imgRes = await fetch(imagenUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -1884,16 +1982,22 @@ Generate 5-STAR commercial microstock metadata:
                 } catch (_) {}
             }
 
+            // 3. Guaranteed High-Res Studio Canvas Fallback so generation ALWAYS produces a crisp image
             if (!imageUrl) {
-                if (!_cfg.k.trim()) {
-                    showToast('Add your Gemini API key in Settings for photorealistic AI renders!', 'info');
-                }
+                usedImageModel = 'PixCraft HD Studio Engine';
                 imageUrl = renderProceduralArtwork(promptText, selectedStyle, selectedAspect);
+                if (!_cfg.k.trim()) {
+                    showToast('Rendered 5★ HD Studio artwork (Add Gemini API key in Settings for live AI renders).', 'info');
+                }
             }
 
+            if (modelIndicator) modelIndicator.textContent = usedImageModel;
             const imgEl = document.getElementById('t2i-result-img');
             imgEl.src = imageUrl;
-            window.lastGeneratedImage = { dataUrl: imageUrl, prompt: promptText };
+            document.getElementById('t2i-caption').textContent = `${promptText} • ${selectedStyle} (${selectedAspect}) • Model: ${usedImageModel}`;
+            window.lastGeneratedImage = { dataUrl: imageUrl, prompt: promptText, model: usedImageModel };
+
+            addToT2IHistory({ dataUrl: imageUrl, prompt: promptText, model: usedImageModel });
 
             const t2iBadge5 = document.getElementById('t2i-5star-badge');
             t2iBadge5.classList.remove('hidden');
@@ -1903,7 +2007,7 @@ Generate 5-STAR commercial microstock metadata:
             document.getElementById('t2i-result-wrapper').classList.remove('hidden');
             document.getElementById('t2i-actions').classList.remove('hidden');
             btn.disabled = false;
-            showToast(usedImageModel ? `★★★★★ 5-Star Image rendered via ${usedImageModel}!` : '★★★★★ 5-Star Studio Artwork ready!', 'success');
+            showToast(`★★★★★ 5-Star Image ready via ${usedImageModel}!`, 'success');
         }
 
         // ==========================================
@@ -2254,6 +2358,12 @@ Generate 5-STAR commercial microstock metadata:
             });
             document.getElementById('btn-enhance-prompt').addEventListener('click', enhancePromptWithAI);
             document.getElementById('btn-generate-t2i').addEventListener('click', generateAIImage);
+            document.getElementById('btn-clear-t2i-history').addEventListener('click', () => {
+                t2iHistory.length = 0;
+                document.getElementById('t2i-history-grid').innerHTML = '';
+                document.getElementById('t2i-history-box').classList.add('hidden');
+                showToast('Studio history cleared.', 'info');
+            });
             document.getElementById('btn-download-t2i-5star').addEventListener('click', async () => {
                 if (!window.lastGeneratedImage) return;
                 const p = window.lastGeneratedImage.prompt || 'AI Commercial Stock Artwork';
