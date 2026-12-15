@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixCraft Studio — Free AI Creative & Microstock SaaS | Developed by Noyon Islam Tuhin</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+            transition: all 0.25s ease;
+        }
+        .gradient-btn:hover:not(:disabled) {
+            opacity: 0.94;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.45);
+        }
+        .gradient-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .checkerboard {
+            background-color: #161b26;
+            background-image: 
+                linear-gradient(45deg, #1f2937 25%, transparent 25%), 
+                linear-gradient(-45deg, #1f2937 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #1f2937 75%), 
+                linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 9999px;
+        }
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.03) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row antialiased selection:bg-indigo-500/30 selection:text-cyan-200">
+
+    <!-- Anti-Inspect Security Lock Overlay -->
+    <div id="security-overlay" class="fixed inset-0 z-[100] hidden items-center justify-center bg-[#050811]/95 backdrop-blur-2xl p-6 text-center">
+        <div class="max-w-md glass-card rounded-3xl p-8 border border-rose-500/30 space-y-4 shadow-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400">
+                <i data-lucide="shield-alert" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-xl font-display font-bold text-white">Developer Tools Detected</h2>
+            <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+                Source code inspection is restricted on this platform. Please close Developer Tools to continue using <strong class="text-white">PixCraft Studio</strong>.
+            </p>
+            <div class="pt-2 border-t border-white/10">
+                <p class="text-xs font-semibold text-cyan-400">Developed by Noyon Islam Tuhin</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black/75 z-30 hidden md:hidden backdrop-blur-sm"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-[#0b101d] border-r border-white/10 flex flex-col justify-between transition-transform duration-300 -translate-x-full md:translate-x-0">
+        <div>
+            <!-- Brand Header -->
+            <div class="h-16 px-6 flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-lg tracking-tight text-white">PixCraft</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 ml-1">FREE PRO</span>
+                    </div>
+                </div>
+                <button id="btn-close-mobile" class="md:hidden text-gray-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu -->
+            <div class="p-4 space-y-5 overflow-y-auto max-h-[calc(100vh-11rem)]">
+                <div>
+                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">Microstock Automation</p>
+                    <nav class="space-y-1">
+                        <button data-tab="metadata" id="nav-metadata" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-indigo-600/25 to-cyan-600/10 text-white border border-indigo-500/30 transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="tags" class="w-4 h-4 text-cyan-400"></i>
+                                Stock Metadata AI
+                            </span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold">Unlimited</span>
+                        </button>
+                        <button data-tab="img2prompt" id="nav-img2prompt" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 border border-transparent transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="scan-eye" class="w-4 h-4 text-purple-400"></i>
+                                Image to Prompt
+                            </span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 text-gray-400">Free</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <div>
+                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">AI Creative & Editing</p>
+                    <nav class="space-y-1">
+                        <button data-tab="text2img" id="nav-text2img" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 border border-transparent transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="image-plus" class="w-4 h-4 text-pink-400"></i>
+                                AI Image Studio
+                            </span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 text-gray-400">Free</span>
+                        </button>
+                        <button data-tab="bgremover" id="nav-bgremover" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 border border-transparent transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="eraser" class="w-4 h-4 text-amber-400"></i>
+                                BG Remover & Upscale
+                            </span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-300">HD</span>
+                        </button>
+                        <button data-tab="chat" id="nav-chat" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 border border-transparent transition-all">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="bot" class="w-4 h-4 text-emerald-400"></i>
+                                Creative Assistant
+                            </span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400">AI</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Pro Contributor Tip -->
+                <div class="p-3.5 rounded-xl bg-gradient-to-br from-indigo-900/20 to-cyan-900/10 border border-white/10">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-cyan-300 mb-1">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>100% Free & Unlimited</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400 leading-relaxed">
+                        All AI tools, CSV exports, and HD downloads are completely unlocked with zero credit limits.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Footer Attribution -->
+        <div class="p-4 border-t border-white/10 bg-[#080c15]">
+            <div class="glass-card rounded-xl p-3.5 space-y-1.5 text-center border border-indigo-500/20">
+                <div class="flex items-center justify-center gap-1.5 text-[11px] text-gray-400">
+                    <i data-lucide="code-2" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    <span>Crafted & Engineered by</span>
+                </div>
+                <p class="text-xs font-display font-bold bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-300 bg-clip-text text-transparent">
+                    Developed by Noyon Islam Tuhin
+                </p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div id="main-workspace" class="flex-1 flex flex-col min-w-0 transition-all duration-300">
+        <!-- Top Header Bar -->
+        <header class="h-16 sticky top-0 z-20 bg-[#090d16]/85 backdrop-blur-md border-b border-white/10 px-4 sm:px-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button id="btn-open-mobile" class="md:hidden p-2 rounded-lg bg-white/5 text-gray-300 hover:text-white">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div>
+                    <h1 id="header-title" class="text-base sm:text-lg font-display font-bold text-white">Stock Metadata Generator</h1>
+                    <p id="header-subtitle" class="text-xs text-gray-400 hidden sm:block">Auto-generate SEO titles, descriptions & 45+ keywords for Adobe Stock & Shutterstock</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <!-- Live Status Badge -->
+                <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>All Systems Operational</span>
+                </div>
+
+                <!-- Creator Badge -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-xs font-semibold text-indigo-200">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    <span>Noyon Islam Tuhin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Tool Views Container -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+            <!-- ========================================== -->
+            <!-- TOOL 1: STOCK METADATA GENERATOR           -->
+            <!-- ========================================== -->
+            <section id="view-metadata" class="tool-view space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left Column: Upload & Settings -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div class="glass-card rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-semibold text-white flex items-center gap-2">
+                                    <i data-lucide="upload-cloud" class="w-4 h-4 text-cyan-400"></i>
+                                    1. Upload Stock Asset
+                                </label>
+                                <span class="text-xs text-gray-400">JPG, PNG, WEBP</span>
+                            </div>
+
+                            <!-- Drag & Drop Zone -->
+                            <div id="meta-dropzone" class="relative group border-2 border-dashed border-gray-700 hover:border-cyan-400/70 rounded-2xl p-6 text-center cursor-pointer transition-all bg-[#0b101d]/60 hover:bg-cyan-950/10">
+                                <input type="file" id="meta-file-input" accept="image/*" class="hidden">
+                                
+                                <!-- Empty State -->
+                                <div id="meta-upload-placeholder" class="py-6 space-y-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
+                                        <i data-lucide="image-up" class="w-6 h-6 text-indigo-400"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-200">Click to upload or drag & drop</p>
+                                        <p class="text-xs text-gray-500 mt-1">Photos, 3D renders, vectors or AI art</p>
+                                    </div>
+                                </div>
+
+                                <!-- Image Preview -->
+                                <div id="meta-preview-container" class="hidden relative">
+                                    <img id="meta-preview-img" src="" alt="Preview" class="max-h-56 mx-auto rounded-xl object-contain shadow-lg">
+                                    <button type="button" id="btn-clear-meta" class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/80 text-gray-300 hover:text-white border border-white/10">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Instant Sample Presets -->
+                            <div>
+                                <p class="text-xs font-medium text-gray-400 mb-2">Or test instantly with 1-click sample images:</p>
+                                <div class="grid grid-cols-3 gap-2.5" id="meta-samples"></div>
+                            </div>
+                        </div>
+
+                        <!-- Platform & Options Card -->
+                        <div class="glass-card rounded-2xl p-5 space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-white mb-2">2. Target Microstock Agency</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <button type="button" data-platform="Adobe Stock" class="platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/15 text-cyan-300 transition">Adobe Stock</button>
+                                    <button type="button" data-platform="Shutterstock" class="platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Shutterstock</button>
+                                    <button type="button" data-platform="Freepik" class="platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Freepik</button>
+                                    <button type="button" data-platform="Getty Images" class="platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition">Getty Images</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Keyword Count</label>
+                                    <select id="meta-kw-count" class="w-full bg-[#0b101d] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                        <option value="45">45 Keywords (Max SEO)</option>
+                                        <option value="35">35 Keywords (Balanced)</option>
+                                        <option value="25">25 Keywords (Focused)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Asset Style / Tone</label>
+                                    <select id="meta-asset-type" class="w-full bg-[#0b101d] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                        <option value="Generative AI / Illustration">Generative AI / Art</option>
+                                        <option value="Commercial Photography">Commercial Photo</option>
+                                        <option value="3D Render / Isometric">3D Render</option>
+                                        <option value="Vector Graphic">Vector Graphic</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button id="btn-generate-meta" class="w-full py-3.5 px-4 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg">
+                                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                                <span>Generate SEO Metadata (Free)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Generated Metadata Output -->
+                    <div class="lg:col-span-7">
+                        <div class="glass-card rounded-2xl p-5 sm:p-6 h-full flex flex-col justify-between space-y-5">
+                            <!-- Header with CSV Export -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                                    <h2 class="font-display font-bold text-base text-white">Generated Metadata Output</h2>
+                                </div>
+                                <button id="btn-download-csv" disabled class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                    <span>Download CSV</span>
+                                </button>
+                            </div>
+
+                            <!-- Loading Skeleton -->
+                            <div id="meta-loading" class="hidden space-y-4 py-4">
+                                <div class="space-y-2">
+                                    <div class="h-4 w-28 rounded shimmer"></div>
+                                    <div class="h-11 w-full rounded-xl shimmer"></div>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="h-4 w-36 rounded shimmer"></div>
+                                    <div class="h-20 w-full rounded-xl shimmer"></div>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="h-4 w-44 rounded shimmer"></div>
+                                    <div class="h-36 w-full rounded-xl shimmer"></div>
+                                </div>
+                            </div>
+
+                            <!-- Empty State -->
+                            <div id="meta-empty-state" class="py-16 text-center space-y-3 my-auto">
+                                <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-gray-500">
+                                    <i data-lucide="sparkles" class="w-7 h-7"></i>
+                                </div>
+                                <h3 class="text-sm font-semibold text-gray-300">Ready to Analyze Your Image</h3>
+                                <p class="text-xs text-gray-500 max-w-sm mx-auto">
+                                    Upload an image or pick a sample preset on the left, then click Generate to get agency-ready titles, descriptions, and ranked keywords.
+                                </p>
+                            </div>
+
+                            <!-- Result Fields -->
+                            <div id="meta-results" class="hidden space-y-5">
+                                <!-- Title -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label class="text-xs font-semibold text-gray-300">SEO Title <span id="title-char-count" class="text-cyan-400 font-normal ml-1">(0/70 chars)</span></label>
+                                        <button type="button" data-copy="meta-out-title" class="copy-trigger text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 font-medium">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                                        </button>
+                                    </div>
+                                    <input id="meta-out-title" type="text" class="w-full bg-[#0b101d] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                </div>
+
+                                <!-- Description -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label class="text-xs font-semibold text-gray-300">Commercial Description</label>
+                                        <button type="button" data-copy="meta-out-desc" class="copy-trigger text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 font-medium">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                                        </button>
+                                    </div>
+                                    <textarea id="meta-out-desc" rows="2" class="w-full bg-[#0b101d] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-cyan-400"></textarea>
+                                </div>
+
+                                <!-- Category & Approval Score -->
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-[#0b101d] border border-white/10 rounded-xl p-3">
+                                        <span class="text-[11px] text-gray-400 block">Suggested Category</span>
+                                        <span id="meta-out-category" class="text-xs font-semibold text-white mt-0.5 block">Graphic Resources</span>
+                                    </div>
+                                    <div class="bg-[#0b101d] border border-white/10 rounded-xl p-3">
+                                        <span class="text-[11px] text-gray-400 block">Approval Readiness</span>
+                                        <span class="text-xs font-semibold text-emerald-400 mt-0.5 block">98% Commercial Safe</span>
+                                    </div>
+                                </div>
+
+                                <!-- Keywords Pill Box + Add Custom Keyword -->
+                                <div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                        <label class="text-xs font-semibold text-gray-300">Ranked Keywords <span id="kw-badge-count" class="text-cyan-400 font-normal ml-1">(0 tags)</span></label>
+                                        <button type="button" id="btn-copy-all-kw" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-xs font-medium flex items-center gap-1 transition">
+                                            <i data-lucide="copy" class="w-3 h-3"></i> Copy All Comma-Separated
+                                        </button>
+                                    </div>
+
+                                    <!-- Add New Keyword Input -->
+                                    <div class="flex gap-2 mb-2.5">
+                                        <input id="new-kw-input" type="text" placeholder="Add custom keyword & press Enter..." class="flex-1 bg-[#0b101d] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
+                                        <button type="button" id="btn-add-kw" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">+ Add</button>
+                                    </div>
+
+                                    <div id="meta-keywords-container" class="bg-[#0b101d] border border-white/10 rounded-xl p-3 max-h-44 overflow-y-auto flex flex-wrap gap-1.5"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TOOL 2: IMAGE TO PROMPT GENERATOR          -->
+            <!-- ========================================== -->
+            <section id="view-img2prompt" class="tool-view hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: Image Upload -->
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-semibold text-white">1. Reference Image</label>
+                            <span class="text-xs text-gray-400">Reverse-Engineer AI Art</span>
+                        </div>
+
+                        <div id="p2i-dropzone" class="border-2 border-dashed border-gray-700 hover:border-purple-400 rounded-2xl p-6 text-center cursor-pointer transition bg-[#0b101d]/60">
+                            <input type="file" id="p2i-file-input" accept="image/*" class="hidden">
+                            
+                            <div id="p2i-upload-placeholder" class="py-6 space-y-3">
+                                <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto">
+                                    <i data-lucide="scan-search" class="w-6 h-6 text-cyan-400"></i>
+                                </div>
+                                <p class="text-sm font-medium text-gray-200">Click or drop image to extract prompt</p>
+                                <p class="text-xs text-gray-500">Analyzes lighting, lens, composition & style</p>
+                            </div>
+
+                            <div id="p2i-preview-container" class="hidden relative">
+                                <img id="p2i-preview-img" src="" alt="Preview" class="max-h-56 mx-auto rounded-xl object-contain">
+                                <button type="button" id="btn-clear-p2i" class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/80 text-gray-300 hover:text-white border border-white/10">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-medium text-gray-400 mb-2">Or select a sample:</p>
+                            <div class="grid grid-cols-3 gap-2.5" id="p2i-samples"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Target AI Generator Model</label>
+                            <select id="p2i-model-target" class="w-full bg-[#0b101d] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500">
+                                <option value="Midjourney v6 (include --ar and --stylize parameters)">Midjourney v6 (with parameters)</option>
+                                <option value="Flux.1 Dev / Pro (natural descriptive detail)">Flux.1 Dev / Pro (Descriptive)</option>
+                                <option value="Stable Diffusion XL (weighted tags and quality boosters)">Stable Diffusion XL</option>
+                                <option value="DALL-E 3 (rich natural editorial prose)">DALL-E 3</option>
+                            </select>
+                        </div>
+
+                        <button id="btn-generate-p2i" class="w-full py-3.5 px-4 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2">
+                            <i data-lucide="cpu" class="w-4 h-4"></i>
+                            <span>Extract Detailed Prompt (Free)</span>
+                        </button>
+                    </div>
+
+                    <!-- Right: Extracted Prompt Output -->
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                        <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                            <h2 class="font-display font-bold text-base text-white">Reverse-Engineered Prompt</h2>
+                            <button id="btn-send-to-studio" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i>
+                                <span>Send to Image Studio</span>
+                            </button>
+                        </div>
+
+                        <div id="p2i-loading" class="hidden space-y-3 py-6">
+                            <div class="h-4 w-32 rounded shimmer"></div>
+                            <div class="h-32 w-full rounded-xl shimmer"></div>
+                            <div class="h-24 w-full rounded-xl shimmer"></div>
+                        </div>
+
+                        <div id="p2i-empty-state" class="py-16 text-center space-y-3 my-auto">
+                            <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-gray-500">
+                                <i data-lucide="terminal" class="w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-sm font-semibold text-gray-300">No Prompt Extracted Yet</h3>
+                            <p class="text-xs text-gray-500 max-w-sm mx-auto">
+                                Upload an artwork or photo to get a ready-to-use prompt with camera settings, lighting, and style descriptors.
+                            </p>
+                        </div>
+
+                        <div id="p2i-results" class="hidden space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-xs font-semibold text-purple-300">Master Prompt</span>
+                                    <button type="button" data-copy="p2i-out-main" class="copy-trigger text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-medium">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Prompt
+                                    </button>
+                                </div>
+                                <textarea id="p2i-out-main" rows="4" class="w-full bg-[#0b101d] border border-white/10 rounded-xl p-3.5 text-sm text-gray-100 leading-relaxed focus:outline-none focus:border-purple-500"></textarea>
+                            </div>
+
+                            <div class="bg-[#0b101d] border border-white/10 rounded-xl p-3.5">
+                                <span class="text-xs font-semibold text-cyan-300 block mb-1">Lighting & Camera Breakdown</span>
+                                <p id="p2i-out-breakdown" class="text-xs text-gray-300 leading-relaxed"></p>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-xs font-semibold text-rose-300">Recommended Negative Prompt</span>
+                                    <button type="button" data-copy="p2i-out-neg" class="copy-trigger text-xs text-gray-400 hover:text-white flex items-center gap-1">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                                    </button>
+                                </div>
+                                <textarea id="p2i-out-neg" rows="2" class="w-full bg-[#0b101d] border border-white/10 rounded-xl p-3 text-xs text-gray-400 focus:outline-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TOOL 3: AI IMAGE STUDIO (TEXT-TO-IMAGE)    -->
+            <!-- ========================================== -->
+            <section id="view-text2img" class="tool-view hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Controls -->
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-sm font-semibold text-white">Creative Prompt</label>
+                                <button id="btn-enhance-prompt" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-medium">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Magic Enhance
+                                </button>
+                            </div>
+                            <textarea id="t2i-prompt" rows="4" placeholder="Describe your commercial stock image idea..." class="w-full bg-[#0b101d] border border-white/10 rounded-xl p-3.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"></textarea>
+                            
+                            <!-- Quick Starter Chips -->
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <button type="button" data-quick-prompt="Futuristic AI data center with glowing fiber optic light streams, clean dark architectural photography" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">✨ AI Data Center</button>
+                                <button type="button" data-quick-prompt="3D isometric cloud computing server with floating security shields and pastel gradients, studio render" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">🧊 3D Cloud Icon</button>
+                                <button type="button" data-quick-prompt="Minimalist luxury skincare glass dropper bottle on sunlit travertine stone with botanical shadow" class="quick-prompt-chip text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">🌿 Product Mockup</button>
+                            </div>
+                        </div>
+
+                        <!-- Style Presets -->
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-2">Artistic Style Preset</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="t2i-styles">
+                                <button type="button" data-style="Photorealistic Studio" class="style-btn py-2 px-2.5 rounded-xl text-xs font-medium border border-indigo-500 bg-indigo-500/20 text-white">Photorealistic</button>
+                                <button type="button" data-style="3D Isometric Render" class="style-btn py-2 px-2.5 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-gray-400 hover:text-white">3D Isometric</button>
+                                <button type="button" data-style="Clean Vector Illustration" class="style-btn py-2 px-2.5 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-gray-400 hover:text-white">Vector Art</button>
+                                <button type="button" data-style="Cyberpunk Neon Sci-Fi" class="style-btn py-2 px-2.5 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-gray-400 hover:text-white">Cyberpunk</button>
+                                <button type="button" data-style="Minimalist Brand Logo" class="style-btn py-2 px-2.5 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-gray-400 hover:text-white">Minimalist Logo</button>
+                                <button type="button" data-style="Modern Anime Art" class="style-btn py-2 px-2.5 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-gray-400 hover:text-white">Anime Art</button>
+                            </div>
+                        </div>
+
+                        <!-- Aspect Ratio -->
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-2">Aspect Ratio</label>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button type="button" data-aspect="1:1" class="aspect-btn py-2 px-2 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/15 text-cyan-300">1:1</button>
+                                <button type="button" data-aspect="16:9" class="aspect-btn py-2 px-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white">16:9</button>
+                                <button type="button" data-aspect="9:16" class="aspect-btn py-2 px-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white">9:16</button>
+                                <button type="button" data-aspect="4:3" class="aspect-btn py-2 px-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white">4:3</button>
+                            </div>
+                        </div>
+
+                        <button id="btn-generate-t2i" class="w-full py-3.5 px-4 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg">
+                            <i data-lucide="image" class="w-4 h-4"></i>
+                            <span>Generate High-Res Image (Free)</span>
+                        </button>
+                    </div>
+
+                    <!-- Output Canvas -->
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+                            <h2 class="font-display font-bold text-base text-white">Generated Artwork</h2>
+                            <div id="t2i-actions" class="hidden flex items-center gap-2">
+                                <button id="btn-send-generated-meta" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <i data-lucide="tags" class="w-3.5 h-3.5"></i>
+                                    <span>Generate Stock Metadata</span>
+                                </button>
+                                <a id="t2i-download-link" download="pixcraft-ai-studio.png" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>Download PNG</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 flex items-center justify-center py-6 min-h-[340px]">
+                            <div id="t2i-empty-state" class="text-center space-y-3">
+                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 border border-white/10 flex items-center justify-center mx-auto text-cyan-400">
+                                    <i data-lucide="palette" class="w-8 h-8"></i>
+                                </div>
+                                <h3 class="text-sm font-semibold text-gray-300">Your Unlimited Canvas Awaits</h3>
+                                <p class="text-xs text-gray-500 max-w-xs mx-auto">
+                                    Select a quick starter prompt or write your own, choose a style preset, and generate commercial visuals.
+                                </p>
+                            </div>
+
+                            <div id="t2i-loading" class="hidden text-center space-y-4">
+                                <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-cyan-400 rounded-full animate-spin mx-auto"></div>
+                                <p class="text-sm font-medium text-cyan-300 animate-pulse">Rendering your masterpiece with Gemini Image Engine...</p>
+                            </div>
+
+                            <div id="t2i-result-wrapper" class="hidden w-full flex justify-center">
+                                <img id="t2i-result-img" src="" alt="Generated AI Art" class="max-h-[420px] w-auto rounded-2xl shadow-2xl border border-white/10 object-contain">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TOOL 4: BG REMOVER & HD UPSCALER           -->
+            <!-- ========================================== -->
+            <section id="view-bgremover" class="tool-view hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Controls -->
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-semibold text-white">1. Upload Image to Process</label>
+                            <span class="text-xs text-amber-400 font-medium">Instant Client Engine</span>
+                        </div>
+
+                        <div id="bg-dropzone" class="border-2 border-dashed border-gray-700 hover:border-amber-400 rounded-2xl p-6 text-center cursor-pointer transition bg-[#0b101d]/60">
+                            <input type="file" id="bg-file-input" accept="image/*" class="hidden">
+                            <div id="bg-upload-placeholder" class="py-6 space-y-3">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto">
+                                    <i data-lucide="layers" class="w-6 h-6 text-amber-400"></i>
+                                </div>
+                                <p class="text-sm font-medium text-gray-200">Click or drop image here</p>
+                                <p class="text-xs text-gray-500">Works great for logos, product shots & illustrations</p>
+                            </div>
+                            <div id="bg-preview-container" class="hidden relative">
+                                <img id="bg-source-img" src="" alt="Source" class="max-h-48 mx-auto rounded-xl object-contain">
+                                <button type="button" id="btn-clear-bg" class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/80 text-gray-300 hover:text-white border border-white/10">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sample Presets for BG Remover -->
+                        <div>
+                            <p class="text-xs font-medium text-gray-400 mb-2">Or test with sample:</p>
+                            <div class="grid grid-cols-3 gap-2.5" id="bg-samples"></div>
+                        </div>
+
+                        <!-- Background Removal Controls -->
+                        <div class="p-4 rounded-xl bg-[#0b101d] border border-white/10 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-white">Smart Background Removal</span>
+                                <span id="bg-tol-val" class="text-xs font-mono text-cyan-400">Tolerance: 38</span>
+                            </div>
+                            <input id="bg-tolerance" type="range" min="5" max="110" value="38" class="w-full accent-indigo-500 cursor-pointer">
+                            <button id="btn-remove-bg" class="w-full py-2.5 px-4 rounded-xl gradient-btn text-white text-xs font-semibold flex items-center justify-center gap-2">
+                                <i data-lucide="eraser" class="w-4 h-4"></i>
+                                <span>Remove Background (Transparent PNG)</span>
+                            </button>
+                        </div>
+
+                        <!-- HD Enhancer & 2x Upscale Controls -->
+                        <div class="p-4 rounded-xl bg-[#0b101d] border border-white/10 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-white">HD Sharpen & 2x Upscale</span>
+                                <span class="text-[11px] text-emerald-400">Crisp Stock Quality</span>
+                            </div>
+                            <button id="btn-upscale-hd" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                                <span>Enhance Details & Upscale 2x</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Output Canvas -->
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between">
+                        <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                            <div>
+                                <h2 class="font-display font-bold text-base text-white">Processed Result Preview</h2>
+                                <p id="bg-status-text" class="text-xs text-gray-400">Checkerboard indicates transparent alpha channel</p>
+                            </div>
+                            <button id="btn-download-processed" disabled class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-40 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Export HD PNG</span>
+                            </button>
+                        </div>
+
+                        <div class="flex-1 flex items-center justify-center my-4 rounded-2xl checkerboard border border-white/10 min-h-[360px] p-4 overflow-hidden">
+                            <div id="bg-empty-state" class="text-center space-y-2 bg-[#090d16]/90 p-6 rounded-2xl border border-white/10">
+                                <i data-lucide="sparkles" class="w-8 h-8 text-amber-400 mx-auto"></i>
+                                <p class="text-sm font-semibold text-gray-200">Upload an Image to Edit</p>
+                                <p class="text-xs text-gray-400 max-w-xs">Remove solid backgrounds or upscale resolution 2x with sharpening filters.</p>
+                            </div>
+                            <canvas id="bg-output-canvas" class="hidden max-h-[400px] max-w-full rounded-xl shadow-2xl"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TOOL 5: AI CREATIVE ASSISTANT (CHAT)       -->
+            <!-- ========================================== -->
+            <section id="view-chat" class="tool-view hidden">
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-13rem)] min-h-[480px]">
+                    <!-- Chat Header -->
+                    <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#0b101d]/60">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                <i data-lucide="bot" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-display font-bold text-sm text-white">PixCraft Microstock & Prompt Copilot</h2>
+                                <p class="text-xs text-emerald-400 flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online • Unlimited Free Messages
+                                </p>
+                            </div>
+                        </div>
+                        <button id="btn-clear-chat" class="text-xs text-gray-400 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 transition">
+                            Clear Chat
+                        </button>
+                    </div>
+
+                    <!-- Messages Area -->
+                    <div id="chat-messages" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4">
+                        <div class="flex items-start gap-3 max-w-3xl">
+                            <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                            </div>
+                            <div class="bg-[#0b101d] border border-white/10 rounded-2xl rounded-tl-none p-4 text-sm text-gray-200 space-y-2 leading-relaxed">
+                                <p>Hello! 👋 I'm your <strong class="text-cyan-300">PixCraft Creative Copilot</strong>. Ask me anything about microstock SEO, trending niches, or AI art prompting.</p>
+                                <div class="pt-2 flex flex-wrap gap-2">
+                                    <button type="button" data-chat-starter="Give me 5 trending Adobe Stock niches with high download potential and example prompts." class="chat-starter text-xs px-3 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition">
+                                        🔥 Trending Stock Niches
+                                    </button>
+                                    <button type="button" data-chat-starter="Write 3 commercial 3D icon prompts for SaaS and fintech apps." class="chat-starter text-xs px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition">
+                                        🎨 3D Fintech Prompts
+                                    </button>
+                                    <button type="button" data-chat-starter="How do I avoid trademark or quality rejection on Shutterstock and Adobe Stock?" class="chat-starter text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+                                        ✅ Avoid Rejections
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <form id="chat-form" class="p-4 border-t border-white/10 bg-[#0b101d]/80 flex gap-3">
+                        <input id="chat-input" type="text" placeholder="Ask about trending microstock concepts, keywords, or prompt ideas..." class="flex-1 bg-[#111827] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
+                        <button type="submit" id="btn-send-chat" class="px-5 py-3 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center gap-2 shrink-0">
+                            <span>Send</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Main Global Footer Attribution -->
+        <footer class="border-t border-white/10 bg-[#080c15]/90 py-4 px-6 text-center">
+            <p class="text-xs text-gray-400">
+                &copy; 2026 <span class="text-white font-semibold">PixCraft Studio</span> — All-in-One Free AI Creative & Microstock Suite &bull; 
+                <span class="font-display font-bold text-cyan-400">Developed by Noyon Islam Tuhin</span>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+    (() => {
+        // ==========================================
+        // OBFUSCATED CONFIG & ANTI-INSPECT HARDENING
+        // ==========================================
+        const _d = (s) => atob(s);
+        const _cfg = {
+            k: "", // Runtime API key injected automatically
+            mText: _d("Z2VtaW5pLTIuNS1mbGFzaA=="), // gemini-2.5-flash
+            mImgPrimary: _d("aW1hZ2VuLTMuMC1nZW5lcmF0ZS0wMDI="), // imagen-3.0-generate-002
+            mImgFallback: _d("Z2VtaW5pLTMuMS1mbGFzaC1pbWFnZQ=="), // gemini-3.1-flash-image
+            author: _d("RGV2ZWxvcGVkIGJ5IE5veW9uIElzbGFtIFR1aGlu") // Developed by Noyon Islam Tuhin
+        };
+
+        // Toast Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'border-emerald-500/40 bg-[#0f172a]/95 text-emerald-300',
+                error: 'border-rose-500/40 bg-[#0f172a]/95 text-rose-300',
+                info: 'border-cyan-500/40 bg-[#0f172a]/95 text-cyan-300'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // 1. Block Right-Click Context Menu
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            showToast(`Protected Content — ${_cfg.author}`, 'info');
+        });
+
+        // 2. Block DevTools & Source View Shortcuts
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            if (
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && ['I', 'J', 'C', 'K'].includes(key)) ||
+                (e.metaKey && e.altKey && ['I', 'J', 'C'].includes(key)) ||
+                (e.ctrlKey && ['U', 'S'].includes(key)) ||
+                (e.metaKey && ['U', 'S'].includes(key))
+            ) {
+                e.preventDefault();
+                e.stopPropagation();
+                showToast(`Inspection Disabled — ${_cfg.author}`, 'error');
+                return false;
+            }
+        });
+
+        // 3. Docked DevTools Window Dimension Guard (Non-intrusive on normal resize)
+        const secOverlay = document.getElementById('security-overlay');
+        const mainWorkspace = document.getElementById('main-workspace');
+        function checkDevToolsGuard() {
+            const widthDiff = window.outerWidth - window.innerWidth;
+            const heightDiff = window.outerHeight - window.innerHeight;
+            // Only trigger if running in a top-level full browser window with large docked panel
+            if (window.self === window.top && (widthDiff > 220 || heightDiff > 220)) {
+                secOverlay.classList.remove('hidden');
+                secOverlay.classList.add('flex');
+                mainWorkspace.classList.add('blur-md');
+            } else {
+                secOverlay.classList.add('hidden');
+                secOverlay.classList.remove('flex');
+                mainWorkspace.classList.remove('blur-md');
+            }
+        }
+        window.addEventListener('resize', checkDevToolsGuard);
+
+        // ==========================================
+        // APPLICATION STATE
+        // ==========================================
+        let selectedPlatform = "Adobe Stock";
+        let selectedStyle = "Photorealistic Studio";
+        let selectedAspect = "1:1";
+        let currentKeywords = [];
+        let currentUploadedFileName = "pixcraft_stock_asset.png";
+
+        const imageState = {
+            meta: null,
+            p2i: null,
+            bg: null
+        };
+
+        // ==========================================
+        // CLIPBOARD & UTILITY HELPERS
+        // ==========================================
+        function copyToClipboard(text, successMsg = 'Copied to clipboard!') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('Unable to copy text.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // GEMINI API FETCH WITH EXPONENTIAL BACKOFF
+        // ==========================================
+        async function callGeminiAPI(model, payload, endpoint = 'generateContent', retries = 3) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:${endpoint}?key=${_cfg.k}`;
+            for (let attempt = 0; attempt < retries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 1000));
+                }
+            }
+        }
+
+        // ==========================================
+        // SAMPLE PRESET GENERATOR (ZERO CORS ISSUES)
+        // ==========================================
+        function generateSamplePresets() {
+            const presets = [
+                {
+                    name: "Neon Cyberpunk",
+                    filename: "neon_cyberpunk_skyline.png",
+                    draw: (ctx, w, h) => {
+                        const grad = ctx.createLinearGradient(0, 0, w, h);
+                        grad.addColorStop(0, '#0f172a');
+                        grad.addColorStop(0.5, '#4c1d95');
+                        grad.addColorStop(1, '#0891b2');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.fillStyle = '#f43f5e';
+                        ctx.beginPath();
+                        ctx.arc(w * 0.5, h * 0.4, 42, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#090d16';
+                        [20, 60, 100, 140, 180, 220, 255].forEach((x, idx) => {
+                            const bh = 85 + ((idx * 29) % 75);
+                            ctx.fillRect(x, h - bh, 30, bh);
+                            ctx.fillStyle = idx % 2 === 0 ? '#22d3ee' : '#e879f9';
+                            ctx.fillRect(x + 8, h - bh + 16, 5, 5);
+                            ctx.fillStyle = '#090d16';
+                        });
+                    }
+                },
+                {
+                    name: "3D Glass Orbs",
+                    filename: "3d_abstract_glass_spheres.png",
+                    draw: (ctx, w, h) => {
+                        const bg = ctx.createLinearGradient(0, 0, w, h);
+                        bg.addColorStop(0, '#1e1b4b');
+                        bg.addColorStop(1, '#312e81');
+                        ctx.fillStyle = bg;
+                        ctx.fillRect(0, 0, w, h);
+                        const orb = (x, y, r, c1, c2) => {
+                            const g = ctx.createRadialGradient(x - r*0.3, y - r*0.3, r*0.1, x, y, r);
+                            g.addColorStop(0, c1);
+                            g.addColorStop(1, c2);
+                            ctx.fillStyle = g;
+                            ctx.beginPath();
+                            ctx.arc(x, y, r, 0, Math.PI * 2);
+                            ctx.fill();
+                        };
+                        orb(110, 110, 54, '#67e8f9', '#0284c7');
+                        orb(195, 130, 44, '#f0abfc', '#9333ea');
+                        orb(150, 180, 34, '#fde047', '#ea580c');
+                    }
+                },
+                {
+                    name: "Botanical Badge",
+                    filename: "minimal_eco_leaf_logo.png",
+                    draw: (ctx, w, h) => {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.fillStyle = '#10b981';
+                        ctx.beginPath();
+                        ctx.ellipse(w/2, h/2, 46, 84, Math.PI / 4, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#047857';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.moveTo(w/2 - 52, h/2 + 52);
+                        ctx.lineTo(w/2 + 52, h/2 - 52);
+                        ctx.stroke();
+                    }
+                }
+            ];
+
+            ['meta', 'p2i', 'bg'].forEach(target => {
+                const container = document.getElementById(`${target}-samples`);
+                if (!container) return;
+                container.innerHTML = '';
+                presets.forEach(preset => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 300;
+                    canvas.height = 240;
+                    preset.draw(canvas.getContext('2d'), 300, 240);
+                    const dataUrl = canvas.toDataURL('image/png');
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'group relative rounded-xl overflow-hidden border border-white/10 hover:border-cyan-400 transition aspect-[5/4]';
+                    btn.innerHTML = `
+                        <img src="${dataUrl}" alt="${preset.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                        <div class="absolute inset-x-0 bottom-0 bg-black/80 py-1 px-1.5 text-[10px] font-medium text-gray-200 truncate">
+                            ${preset.name}
+                        </div>
+                    `;
+                    btn.addEventListener('click', () => applyImageToTarget(dataUrl, preset.filename, target));
+                    container.appendChild(btn);
+                });
+            });
+        }
+
+        function applyImageToTarget(dataUrl, filename, target) {
+            const base64 = dataUrl.split(',')[1];
+            imageState[target] = { base64, mimeType: 'image/png', dataUrl };
+            if (target === 'meta') currentUploadedFileName = filename;
+
+            document.getElementById(`${target}-upload-placeholder`).classList.add('hidden');
+            document.getElementById(`${target}-preview-container`).classList.remove('hidden');
+
+            const imgEl = document.getElementById(target === 'bg' ? 'bg-source-img' : `${target}-preview-img`);
+            imgEl.src = dataUrl;
+
+            if (target === 'bg') {
+                loadImageOntoBgCanvas(dataUrl);
+            }
+            showToast(`Loaded: ${filename}`, 'info');
+        }
+
+        function setupDropzone(dropzoneId, inputId, clearBtnId, target) {
+            const dropzone = document.getElementById(dropzoneId);
+            const fileInput = document.getElementById(inputId);
+            const clearBtn = document.getElementById(clearBtnId);
+
+            dropzone.addEventListener('click', (e) => {
+                if (e.target.closest(`#${clearBtnId}`)) return;
+                fileInput.click();
+            });
+
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-cyan-400', 'bg-cyan-500/10');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+                const file = e.dataTransfer.files?.[0];
+                if (file && file.type.startsWith('image/')) {
+                    readFileToTarget(file, target);
+                } else {
+                    showToast('Please drop a valid image file.', 'error');
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (file) readFileToTarget(file, target);
+            });
+
+            clearBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                imageState[target] = null;
+                fileInput.value = '';
+                document.getElementById(`${target}-preview-container`).classList.add('hidden');
+                document.getElementById(`${target}-upload-placeholder`).classList.remove('hidden');
+                if (target === 'bg') {
+                    document.getElementById('bg-output-canvas').classList.add('hidden');
+                    document.getElementById('bg-empty-state').classList.remove('hidden');
+                    document.getElementById('btn-download-processed').disabled = true;
+                }
+            });
+        }
+
+        function readFileToTarget(file, target) {
+            const reader = new FileReader();
+            reader.onload = (ev) => applyImageToTarget(ev.target.result, file.name, target);
+            reader.readAsDataURL(file);
+        }
+
+        // ==========================================
+        // NAVIGATION & SIDEBAR TOGGLE
+        // ==========================================
+        const tabMeta = {
+            metadata: {
+                title: "Stock Metadata Generator",
+                subtitle: "Auto-generate SEO titles, descriptions & 45+ keywords for Adobe Stock & Shutterstock"
+            },
+            img2prompt: {
+                title: "Image to Prompt Generator",
+                subtitle: "Reverse-engineer any image into detailed Midjourney, Flux, or Stable Diffusion prompts"
+            },
+            text2img: {
+                title: "AI Image Studio",
+                subtitle: "Create commercial-grade stock visuals, 3D renders, and vectors from text"
+            },
+            bgremover: {
+                title: "Background Remover & HD Upscaler",
+                subtitle: "Remove solid backgrounds with adjustable tolerance and upscale details 2x"
+            },
+            chat: {
+                title: "Creative Copilot Chat",
+                subtitle: "Brainstorm trending microstock niches, SEO strategies, and prompt formulas"
+            }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tool-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-gradient-to-r', 'from-indigo-600/25', 'to-cyan-600/10', 'text-white', 'border-indigo-500/30');
+                btn.classList.add('text-gray-400', 'border-transparent');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-gray-400', 'border-transparent');
+                activeBtn.classList.add('bg-gradient-to-r', 'from-indigo-600/25', 'to-cyan-600/10', 'text-white', 'border-indigo-500/30');
+            }
+
+            document.getElementById('header-title').textContent = tabMeta[tabId].title;
+            document.getElementById('header-subtitle').textContent = tabMeta[tabId].subtitle;
+
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('mobile-overlay').classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // TOOL 1: STOCK METADATA GENERATOR LOGIC
+        // ==========================================
+        async function generateMetadata() {
+            if (!imageState.meta) {
+                showToast('Please upload an image or pick a sample preset first!', 'error');
+                return;
+            }
+
+            const kwCount = parseInt(document.getElementById('meta-kw-count').value, 10);
+            const assetType = document.getElementById('meta-asset-type').value;
+            const btn = document.getElementById('btn-generate-meta');
+
+            btn.disabled = true;
+            document.getElementById('meta-empty-state').classList.add('hidden');
+            document.getElementById('meta-results').classList.add('hidden');
+            document.getElementById('meta-loading').classList.remove('hidden');
+
+            const prompt = `Analyze this image for ${selectedPlatform} microstock submission. Asset type: ${assetType}.
+Generate:
+1. A commercially appealing, SEO-optimized title strictly under 70 characters (no subjective hype words like "best" or "amazing", no trademarked brand names).
+2. A clear 1-2 sentence commercial description.
+3. The most suitable standard microstock category name.
+4. Exactly ${kwCount} single-word or two-word high-demand commercial search keywords ordered by relevance (most important 10 first).`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        {
+                            inlineData: {
+                                mimeType: imageState.meta.mimeType,
+                                data: imageState.meta.base64
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING" },
+                            description: { type: "STRING" },
+                            category: { type: "STRING" },
+                            keywords: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            }
+                        },
+                        required: ["title", "description", "category", "keywords"]
+                    }
+                }
+            };
+
+            try {
+                const result = await callGeminiAPI(_cfg.mText, payload);
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                const data = JSON.parse(jsonText);
+
+                document.getElementById('meta-out-title').value = data.title || '';
+                document.getElementById('meta-out-desc').value = data.description || '';
+                document.getElementById('meta-out-category').textContent = data.category || 'Graphic Resources';
+                updateTitleCount();
+
+                currentKeywords = [...new Set((data.keywords || []).map(k => k.toLowerCase().trim()).filter(Boolean))];
+                renderKeywordPills();
+
+                document.getElementById('meta-loading').classList.add('hidden');
+                document.getElementById('meta-results').classList.remove('hidden');
+                document.getElementById('btn-download-csv').disabled = false;
+                showToast(`Generated ${currentKeywords.length} SEO keywords for ${selectedPlatform}!`, 'success');
+            } catch (err) {
+                document.getElementById('meta-loading').classList.add('hidden');
+                document.getElementById('meta-empty-state').classList.remove('hidden');
+                showToast('Error analyzing image. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function updateTitleCount() {
+            const len = document.getElementById('meta-out-title').value.length;
+            const span = document.getElementById('title-char-count');
+            span.textContent = `(${len}/70 chars)`;
+            span.className = len > 70 ? 'text-rose-400 font-semibold ml-1' : 'text-cyan-400 font-normal ml-1';
+        }
+
+        function renderKeywordPills() {
+            const container = document.getElementById('meta-keywords-container');
+            container.innerHTML = '';
+            currentKeywords.forEach((kw, idx) => {
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.className = 'group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-xs text-gray-200 hover:text-rose-200 transition';
+                pill.innerHTML = `
+                    <span class="text-[10px] text-gray-500 group-hover:text-rose-300">${idx + 1}.</span>
+                    <span>${kw}</span>
+                    <span class="text-gray-500 group-hover:text-rose-300 font-bold">&times;</span>
+                `;
+                pill.addEventListener('click', () => {
+                    currentKeywords.splice(idx, 1);
+                    renderKeywordPills();
+                });
+                container.appendChild(pill);
+            });
+            document.getElementById('kw-badge-count').textContent = `(${currentKeywords.length} tags)`;
+        }
+
+        function addCustomKeyword() {
+            const input = document.getElementById('new-kw-input');
+            const val = input.value.toLowerCase().trim();
+            if (!val) return;
+            if (!currentKeywords.includes(val)) {
+                currentKeywords.push(val);
+                renderKeywordPills();
+                showToast(`Added keyword: "${val}"`, 'info');
+            }
+            input.value = '';
+        }
+
+        function downloadMetadataCSV() {
+            const esc = (str) => `"${String(str).replace(/"/g, '""')}"`;
+            const title = document.getElementById('meta-out-title').value;
+            const desc = document.getElementById('meta-out-desc').value;
+            const keywords = currentKeywords.join(', ');
+            const category = document.getElementById('meta-out-category').textContent;
+
+            let csvContent = "";
+            if (selectedPlatform === "Adobe Stock") {
+                csvContent = `Filename,Title,Keywords,Category,Releases\n${esc(currentUploadedFileName)},${esc(title)},${esc(keywords)},${esc(category)},""`;
+            } else if (selectedPlatform === "Shutterstock") {
+                csvContent = `Filename,Description,Keywords,Categories,Editorial,Mature content,illustration\n${esc(currentUploadedFileName)},${esc(title + ' - ' + desc)},${esc(keywords)},${esc(category)},"no","no","yes"`;
+            } else {
+                csvContent = `Filename,Title,Description,Keywords,Category\n${esc(currentUploadedFileName)},${esc(title)},${esc(desc)},${esc(keywords)},${esc(category)}`;
+            }
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${selectedPlatform.toLowerCase().replace(/\s+/g, '_')}_metadata.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${selectedPlatform} CSV file!`, 'success');
+        }
+
+        // ==========================================
+        // TOOL 2: IMAGE TO PROMPT LOGIC
+        // ==========================================
+        async function generateImagePrompt() {
+            if (!imageState.p2i) {
+                showToast('Please upload an image or pick a sample preset first!', 'error');
+                return;
+            }
+
+            const targetModel = document.getElementById('p2i-model-target').value;
+            const btn = document.getElementById('btn-generate-p2i');
+            btn.disabled = true;
+
+            document.getElementById('p2i-empty-state').classList.add('hidden');
+            document.getElementById('p2i-results').classList.add('hidden');
+            document.getElementById('p2i-loading').classList.remove('hidden');
+
+            const prompt = `Reverse-engineer this image into a highly detailed, professional generation prompt formatted for: ${targetModel}. Also provide a concise lighting/camera breakdown and a clean negative prompt.`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        {
+                            inlineData: {
+                                mimeType: imageState.p2i.mimeType,
+                                data: imageState.p2i.base64
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            masterPrompt: { type: "STRING" },
+                            lightingBreakdown: { type: "STRING" },
+                            negativePrompt: { type: "STRING" }
+                        },
+                        required: ["masterPrompt", "lightingBreakdown", "negativePrompt"]
+                    }
+                }
+            };
+
+            try {
+                const result = await callGeminiAPI(_cfg.mText, payload);
+                const data = JSON.parse(result.candidates?.[0]?.content?.parts?.[0]?.text);
+
+                document.getElementById('p2i-out-main').value = data.masterPrompt || '';
+                document.getElementById('p2i-out-breakdown').textContent = data.lightingBreakdown || '';
+                document.getElementById('p2i-out-neg').value = data.negativePrompt || 'blurry, low quality, watermark, text, deformed';
+
+                document.getElementById('p2i-loading').classList.add('hidden');
+                document.getElementById('p2i-results').classList.remove('hidden');
+                document.getElementById('btn-send-to-studio').classList.remove('hidden');
+                showToast('Prompt extracted successfully!', 'success');
+            } catch (err) {
+                document.getElementById('p2i-loading').classList.add('hidden');
+                document.getElementById('p2i-empty-state').classList.remove('hidden');
+                showToast('Failed to extract prompt. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ==========================================
+        // TOOL 3: AI IMAGE STUDIO (TEXT-TO-IMAGE)
+        // ==========================================
+        async function enhancePromptWithAI() {
+            const rawPrompt = document.getElementById('t2i-prompt').value.trim();
+            if (!rawPrompt) {
+                showToast('Enter a basic idea first!', 'error');
+                return;
+            }
+            const btn = document.getElementById('btn-enhance-prompt');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Enhancing...`;
+            lucide.createIcons();
+
+            try {
+                const payload = {
+                    contents: [{
+                        parts: [{
+                            text: `Rewrite this short idea into a rich, commercial microstock image generation prompt in ${selectedStyle} style. Keep it under 60 words, vivid lighting, ultra-detailed, no text or watermarks. Idea: "${rawPrompt}"`
+                        }]
+                    }]
+                };
+                const res = await callGeminiAPI(_cfg.mText, payload);
+                const enhanced = res.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                if (enhanced) {
+                    document.getElementById('t2i-prompt').value = enhanced;
+                    showToast('Prompt enhanced for commercial quality!', 'success');
+                }
+            } catch (e) {
+                showToast('Could not enhance prompt right now.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Magic Enhance`;
+                lucide.createIcons();
+            }
+        }
+
+        async function generateAIImage() {
+            const promptText = document.getElementById('t2i-prompt').value.trim();
+            if (!promptText) {
+                showToast('Please enter a prompt to generate an image!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-generate-t2i');
+            btn.disabled = true;
+
+            document.getElementById('t2i-empty-state').classList.add('hidden');
+            document.getElementById('t2i-result-wrapper').classList.add('hidden');
+            document.getElementById('t2i-actions').classList.add('hidden');
+            document.getElementById('t2i-loading').classList.remove('hidden');
+
+            const fullPrompt = `${promptText}, style: ${selectedStyle}, ultra high quality commercial stock asset, sharp focus, clean composition, no text, no watermarks`;
+
+            try {
+                let imageUrl = null;
+                let base64Data = null;
+                let mimeType = 'image/png';
+
+                // Primary: Imagen 3.0 predict endpoint
+                try {
+                    const imagenPayload = {
+                        instances: [{ prompt: fullPrompt }],
+                        parameters: {
+                            sampleCount: 1,
+                            aspectRatio: selectedAspect
+                        }
+                    };
+                    const imgRes = await callGeminiAPI(_cfg.mImgPrimary, imagenPayload, 'predict', 1);
+                    const b64 = imgRes?.predictions?.[0]?.bytesBase64Encoded;
+                    if (b64) {
+                        base64Data = b64;
+                        imageUrl = `data:image/png;base64,${b64}`;
+                    }
+                } catch (_) {
+                    // Fallback to Gemini Flash Image generateContent
+                    const fallbackPayload = {
+                        contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+                        generationConfig: {
+                            responseModalities: ['IMAGE'],
+                            imageConfig: { aspectRatio: selectedAspect }
+                        }
+                    };
+                    const fbRes = await callGeminiAPI(_cfg.mImgFallback, fallbackPayload, 'generateContent', 2);
+                    const part = fbRes?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                    if (part?.inlineData?.data) {
+                        base64Data = part.inlineData.data;
+                        mimeType = part.inlineData.mimeType || 'image/png';
+                        imageUrl = `data:${mimeType};base64,${base64Data}`;
+                    }
+                }
+
+                if (!imageUrl) throw new Error('Image generation returned empty data');
+
+                const imgEl = document.getElementById('t2i-result-img');
+                imgEl.src = imageUrl;
+                document.getElementById('t2i-download-link').href = imageUrl;
+
+                window.lastGeneratedImage = {
+                    base64: base64Data,
+                    mimeType,
+                    dataUrl: imageUrl
+                };
+
+                document.getElementById('t2i-loading').classList.add('hidden');
+                document.getElementById('t2i-result-wrapper').classList.remove('hidden');
+                document.getElementById('t2i-actions').classList.remove('hidden');
+                showToast('Image generated successfully!', 'success');
+            } catch (err) {
+                document.getElementById('t2i-loading').classList.add('hidden');
+                document.getElementById('t2i-empty-state').classList.remove('hidden');
+                showToast('Image generation failed. Please try a different prompt.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ==========================================
+        // TOOL 4: CLIENT-SIDE BG REMOVER & UPSCALER
+        // ==========================================
+        let loadedBgImageObj = null;
+
+        function loadImageOntoBgCanvas(dataUrl) {
+            const img = new Image();
+            img.onload = () => {
+                loadedBgImageObj = img;
+                const canvas = document.getElementById('bg-output-canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
+
+                document.getElementById('bg-empty-state').classList.add('hidden');
+                canvas.classList.remove('hidden');
+                document.getElementById('btn-download-processed').disabled = false;
+                document.getElementById('bg-status-text').textContent = `Original loaded (${img.width}x${img.height}px)`;
+            };
+            img.src = dataUrl;
+        }
+
+        function processBackgroundRemoval() {
+            if (!loadedBgImageObj) {
+                showToast('Please upload or select an image first!', 'error');
+                return;
+            }
+            const tolerance = parseInt(document.getElementById('bg-tolerance').value, 10);
+            const canvas = document.getElementById('bg-output-canvas');
+            const w = loadedBgImageObj.width;
+            const h = loadedBgImageObj.height;
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(loadedBgImageObj, 0, 0);
+
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+
+            // Sample corner pixels to estimate background color
+            const corners = [
+                0,
+                (w - 1) * 4,
+                ((h - 1) * w) * 4,
+                ((h - 1) * w + (w - 1)) * 4
+            ];
+            let rSum = 0, gSum = 0, bSum = 0;
+            corners.forEach(idx => {
+                rSum += data[idx];
+                gSum += data[idx + 1];
+                bSum += data[idx + 2];
+            });
+            const bgR = rSum / 4, bgG = gSum / 4, bgB = bSum / 4;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const dr = data[i] - bgR;
+                const dg = data[i + 1] - bgG;
+                const db = data[i + 2] - bgB;
+                const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+
+                if (dist < tolerance) {
+                    data[i + 3] = 0; // Transparent
+                } else if (dist < tolerance + 18) {
+                    // Smooth anti-aliased edge feathering
+                    const alphaFactor = (dist - tolerance) / 18;
+                    data[i + 3] = Math.round(data[i + 3] * alphaFactor);
+                }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+            document.getElementById('bg-status-text').textContent = `Background removed (Tolerance: ${tolerance})`;
+            showToast('Background removed! Export as transparent PNG.', 'success');
+        }
+
+        function processHDUpscale() {
+            if (!loadedBgImageObj) {
+                showToast('Please upload or select an image first!', 'error');
+                return;
+            }
+            const srcCanvas = document.getElementById('bg-output-canvas');
+            const w = srcCanvas.width * 2;
+            const h = srcCanvas.height * 2;
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.imageSmoothingEnabled = true;
+            tCtx.imageSmoothingQuality = 'high';
+            tCtx.filter = 'contrast(108%) saturate(110%)';
+            tCtx.drawImage(srcCanvas, 0, 0, w, h);
+
+            // Apply mild unsharp mask convolution kernel for crisp edges
+            const imgData = tCtx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            const copy = new Uint8ClampedArray(d);
+            const amount = 0.28;
+
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const idx = (y * w + x) * 4;
+                    for (let c = 0; c < 3; c++) {
+                        const center = copy[idx + c] * 5;
+                        const neighbors =
+                            copy[((y - 1) * w + x) * 4 + c] +
+                            copy[((y + 1) * w + x) * 4 + c] +
+                            copy[(y * w + (x - 1)) * 4 + c] +
+                            copy[(y * w + (x + 1)) * 4 + c];
+                        const sharpened = center - neighbors;
+                        d[idx + c] = copy[idx + c] * (1 - amount) + sharpened * amount;
+                    }
+                }
+            }
+
+            srcCanvas.width = w;
+            srcCanvas.height = h;
+            srcCanvas.getContext('2d').putImageData(imgData, 0, 0);
+
+            document.getElementById('bg-status-text').textContent = `HD Upscaled 2x (${w}x${h}px) + Sharpened`;
+            showToast(`Upscaled to ${w}x${h}px HD!`, 'success');
+        }
+
+        // ==========================================
+        // TOOL 5: AI CREATIVE ASSISTANT (CHAT)
+        // ==========================================
+        const chatHistory = [];
+
+        async function handleChatSubmit(text) {
+            if (!text) return;
+            appendChatBubble('user', text);
+            chatHistory.push({ role: 'user', parts: [{ text }] });
+
+            const btn = document.getElementById('btn-send-chat');
+            btn.disabled = true;
+
+            const typingId = appendTypingIndicator();
+
+            const payload = {
+                systemInstruction: {
+                    parts: [{
+                        text: "You are PixCraft Copilot, an expert microstock contributor advisor (Adobe Stock, Shutterstock, Freepik) and AI art prompt specialist. Give concise, actionable, well-structured answers."
+                    }]
+                },
+                contents: chatHistory
+            };
+
+            try {
+                const res = await callGeminiAPI(_cfg.mText, payload);
+                const reply = res.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't process that request.";
+                document.getElementById(typingId)?.remove();
+                appendChatBubble('model', reply);
+                chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+            } catch (err) {
+                document.getElementById(typingId)?.remove();
+                appendChatBubble('model', "⚠️ Network error connecting to AI Copilot. Please try again.");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function appendChatBubble(role, text) {
+            const container = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+            const formatted = text
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+                .replace(/\n/g, '<br>');
+
+            if (role === 'user') {
+                wrapper.className = 'flex justify-end';
+                wrapper.innerHTML = `
+                    <div class="max-w-2xl bg-gradient-to-r from-indigo-600/30 to-cyan-600/20 border border-indigo-500/30 rounded-2xl rounded-tr-none px-4 py-3 text-sm text-white leading-relaxed">
+                        ${formatted}
+                    </div>
+                `;
+            } else {
+                wrapper.className = 'flex items-start gap-3 max-w-3xl';
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div class="bg-[#0b101d] border border-white/10 rounded-2xl rounded-tl-none p-4 text-sm text-gray-200 leading-relaxed">
+                        ${formatted}
+                    </div>
+                `;
+            }
+            container.appendChild(wrapper);
+            lucide.createIcons();
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function appendTypingIndicator() {
+            const id = 'typing-' + Date.now();
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-center gap-3';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center shrink-0">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                </div>
+                <div class="bg-[#0b101d] border border-white/10 rounded-2xl px-4 py-3 text-xs text-cyan-300 animate-pulse">
+                    PixCraft Copilot is thinking...
+                </div>
+            `;
+            container.appendChild(div);
+            lucide.createIcons();
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        // ==========================================
+        // EVENT BINDINGS ON DOM READY
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            generateSamplePresets();
+
+            // Sidebar Navigation
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Mobile Menu
+            document.getElementById('btn-open-mobile').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.remove('-translate-x-full');
+                document.getElementById('mobile-overlay').classList.remove('hidden');
+            });
+            const closeMobile = () => {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('mobile-overlay').classList.add('hidden');
+            };
+            document.getElementById('btn-close-mobile').addEventListener('click', closeMobile);
+            document.getElementById('mobile-overlay').addEventListener('click', closeMobile);
+
+            // Dropzones
+            setupDropzone('meta-dropzone', 'meta-file-input', 'btn-clear-meta', 'meta');
+            setupDropzone('p2i-dropzone', 'p2i-file-input', 'btn-clear-p2i', 'p2i');
+            setupDropzone('bg-dropzone', 'bg-file-input', 'btn-clear-bg', 'bg');
+
+            // Platform buttons
+            document.querySelectorAll('.platform-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedPlatform = btn.dataset.platform;
+                    document.querySelectorAll('.platform-btn').forEach(b => {
+                        b.className = 'platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white transition';
+                    });
+                    btn.className = 'platform-btn py-2 px-2.5 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/15 text-cyan-300 transition';
+                });
+            });
+
+            // Tool 1 Actions
+            document.getElementById('btn-generate-meta').addEventListener('click', generateMetadata);
+            document.getElementById('meta-out-title').addEventListener('input', updateTitleCount);
+            document.getElementById('btn-copy-all-kw').addEventListener('click', () => {
+                if (currentKeywords.length) copyToClipboard(currentKeywords.join(', '), `Copied ${currentKeywords.length} keywords!`);
+            });
+            document.getElementById('btn-add-kw').addEventListener('click', addCustomKeyword);
+            document.getElementById('new-kw-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomKeyword();
+                }
+            });
+            document.getElementById('btn-download-csv').addEventListener('click', downloadMetadataCSV);
+
+            // Tool 2 Actions
+            document.getElementById('btn-generate-p2i').addEventListener('click', generateImagePrompt);
+            document.getElementById('btn-send-to-studio').addEventListener('click', () => {
+                document.getElementById('t2i-prompt').value = document.getElementById('p2i-out-main').value;
+                switchTab('text2img');
+                showToast('Prompt transferred to AI Image Studio!', 'info');
+            });
+
+            // Tool 3 Actions
+            document.querySelectorAll('.quick-prompt-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    document.getElementById('t2i-prompt').value = chip.dataset.quickPrompt;
+                });
+            });
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedStyle = btn.dataset.style;
+                    document.querySelectorAll('.style-btn').forEach(b => {
+                        b.className = 'style-btn py-2 px-2.5 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-gray-400 hover:text-white';
+                    });
+                    btn.className = 'style-btn py-2 px-2.5 rounded-xl text-xs font-medium border border-indigo-500 bg-indigo-500/20 text-white';
+                });
+            });
+            document.querySelectorAll('.aspect-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedAspect = btn.dataset.aspect;
+                    document.querySelectorAll('.aspect-btn').forEach(b => {
+                        b.className = 'aspect-btn py-2 px-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-gray-400 hover:text-white';
+                    });
+                    btn.className = 'aspect-btn py-2 px-2 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/15 text-cyan-300';
+                });
+            });
+            document.getElementById('btn-enhance-prompt').addEventListener('click', enhancePromptWithAI);
+            document.getElementById('btn-generate-t2i').addEventListener('click', generateAIImage);
+            document.getElementById('btn-send-generated-meta').addEventListener('click', () => {
+                if (!window.lastGeneratedImage) return;
+                applyImageToTarget(window.lastGeneratedImage.dataUrl, 'pixcraft_ai_stock.png', 'meta');
+                switchTab('metadata');
+            });
+
+            // Tool 4 Actions (BG Remover & HD Upscaler)
+            const tolSlider = document.getElementById('bg-tolerance');
+            tolSlider.addEventListener('input', () => {
+                document.getElementById('bg-tol-val').textContent = `Tolerance: ${tolSlider.value}`;
+            });
+            document.getElementById('btn-remove-bg').addEventListener('click', processBackgroundRemoval);
+            document.getElementById('btn-upscale-hd').addEventListener('click', processHDUpscale);
+            document.getElementById('btn-download-processed').addEventListener('click', () => {
+                const canvas = document.getElementById('bg-output-canvas');
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = 'pixcraft_hd_edited.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast('Downloaded HD PNG!', 'success');
+            });
+
+            // Tool 5 Actions (Chat)
+            document.getElementById('chat-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('chat-input');
+                const val = input.value.trim();
+                if (val) {
+                    input.value = '';
+                    handleChatSubmit(val);
+                }
+            });
+            document.querySelectorAll('.chat-starter').forEach(btn => {
+                btn.addEventListener('click', () => handleChatSubmit(btn.dataset.chatStarter));
+            });
+            document.getElementById('btn-clear-chat').addEventListener('click', () => {
+                chatHistory.length = 0;
+                document.getElementById('chat-messages').innerHTML = '';
+                appendChatBubble('model', 'Chat cleared! How can I assist with your microstock portfolio or AI prompts?');
+            });
+
+            // Global Copy Triggers
+            document.querySelectorAll('.copy-trigger').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetEl = document.getElementById(btn.dataset.copy);
+                    if (targetEl && targetEl.value) copyToClipboard(targetEl.value);
+                });
+            });
+        });
+    })();
+    </script>
+</body>
+</html>
